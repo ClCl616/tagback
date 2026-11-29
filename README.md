@@ -132,43 +132,15 @@ tagback/
 └── docs/              # 기능 명세와 개발 문서
 ```
 
----
-
 ## 실행 안내
 
-Docker Compose를 사용하면 웹, API, PostgreSQL을 로컬에서 함께 실행할 수 있습니다.
+TagBack은 Docker Compose를 이용해 웹, 서버, 데이터베이스를 함께 실행할 수 있습니다.
 
-Docker Desktop과 PowerShell을 준비한 뒤 저장소 루트에서 다음 명령을 실행합니다.
+카카오 로그인과 NFC 리더기를 사용하려면 별도의 설정이 필요합니다.
+Windows 키오스크는 현장 장치에 설치하여 사용합니다.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File deploy/compose/Initialize-Compose.ps1
-
-pwsh -NoProfile -File deploy/compose/Set-AdminPassword.ps1
-
-docker compose up -d --build --wait --wait-timeout 240
-docker compose ps
-```
-
-### 로컬 접속 주소
-
-| 화면 | 주소 |
-|---|---|
-| 사용자 웹 | `https://localhost:8443/mobile` |
-| 관리자 웹 | `https://localhost:8443/admin` |
-| 브라우저 키오스크 | `https://localhost:8443/kiosk` |
-
-로컬 실행에 사용하는 자체 서명 인증서로 인해 브라우저에 인증서 경고가 표시될 수 있습니다.
-
-카카오톡 로그인에는 카카오 앱의 로그인 활성화, 닉네임 동의항목, HTTPS 콜백 URI와 별도의 인증 설정이 필요합니다. Windows 키오스크와 NFC 리더기는 현장 장치에서 별도로 설정합니다.
-
-자세한 실행 및 설정 방법은 다음 문서를 참고하세요.
-
-- [프론트엔드 실행 안내](frontend/README.md)
-- [PostgreSQL 개발환경 설정](docs/database-setup.md)
-- [카카오 OAuth 인증 안내](docs/kakao-oauth.md)
-- [Windows 키오스크 안내](kiosk/windows/README.md)
-- [Docker Compose 안내](deploy/compose/README.md)
-
+자세한 실행 방법은 [Docker Compose 안내](deploy/compose/README.md)를,
+키오스크 설정은 [Windows 키오스크 안내](kiosk/windows/README.md)를 참고하세요.
 
 ---
 
