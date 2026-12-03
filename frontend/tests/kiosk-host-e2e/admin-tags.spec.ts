@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function host(page: Page, lose = false) {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.addInitScript(
     ({ lose }) => {
       let listener: ((read: any) => void) | undefined,
@@ -126,28 +127,38 @@ async function login(page: Page) {
   await page.getByLabel('관리자 번호').fill('000');
   await page.getByLabel('비밀번호', { exact: true }).fill('test-admin-password');
   await page.getByRole('button', { name: '관리자 로그인', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '운영 현황', exact: true })).toBeVisible();
-  await page
-    .getByRole('navigation', { name: '관리자 메뉴' })
-    .getByRole('link', { name: '물품 관리', exact: true })
-    .click();
+  await expect(page.getByRole('heading', { name: '시스템 관리', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/refined-eco/KA-02-1920.png' });
+  await page.getByRole('link', { name: '태그 등록', exact: true }).click();
+  await page.getByRole('button', { name: '전체', exact: true }).click();
 }
-test('embedded admin controls and pending badge remain readable in the dark theme', async ({ page }) => {
+test('embedded admin controls and pending badge remain readable in the Refined Eco theme', async ({
+  page,
+}) => {
   await host(page);
   await login(page);
   await expect(page.getByRole('button', { name: /새 우산/ })).toBeVisible();
-  const contrast = async (selector: string) => page.locator(selector).first().evaluate((el) => {
-    const style = getComputedStyle(el);
-    const luminance = (color: string) => {
-      const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(n => {
-        const v = n / 255;
-        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const contrast = async (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        const luminance = (color: string) => {
+          const rgb = color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((n) => {
+              const v = n / 255;
+              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            });
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+        };
+        const a = luminance(style.color),
+          b = luminance(style.backgroundColor);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       });
-      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-    };
-    const a = luminance(style.color), b = luminance(style.backgroundColor);
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  });
   expect(await contrast('.aw-search input')).toBeGreaterThanOrEqual(4.5);
   await page.getByRole('button', { name: /새 우산/ }).click();
   await expect(page.getByLabel('물품 상세', { exact: true })).toBeVisible();
@@ -219,4 +230,26 @@ test('inactivity leaves admin mode and logs out without affecting customer flow'
       (window as any).adminCalls.some((c: any) => c.action === 'admin-logout'),
     ),
   ).toBe(true);
+});
+
+test('system reader test reports a scan without issuing a transaction or tag write', async ({
+  page,
+}) => {
+  await host(page);
+  await page.getByLabel('관리자 번호').fill('000');
+  await page.getByLabel('비밀번호', { exact: true }).fill('test-admin-password');
+  await page.getByRole('button', { name: '관리자 로그인', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '시스템 관리', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '인식 테스트', exact: true }).click();
+  await page.evaluate(() => (window as any).adminScan());
+  await expect(page.getByText('태그 인식 완료', { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      (window as any).adminCalls.filter((c: any) =>
+        ['rent', 'return', 'admin-tag'].includes(c.action),
+      ),
+    ),
+  ).toEqual([]);
+  await page.getByRole('button', { name: '이용 화면으로', exact: true }).click();
+  await expect(page.getByRole('button', { name: /대여하기/ })).toBeVisible();
 });

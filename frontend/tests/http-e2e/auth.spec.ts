@@ -1,4 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
+test.use({
+  viewport: { width: 390, height: 844 },
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+  isMobile: true,
+  hasTouch: true,
+});
+
 async function fixture(page: Page, lose = false) {
   const state = { signedIn: false, writes: 0, name: '카카오 별명', next: '/mobile/code' };
   const user = () => ({

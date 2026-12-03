@@ -1,6 +1,7 @@
 import { Tag, Box, Check, CircleAlert, Info, LoaderCircle, Radio } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ServiceError } from './serviceError';
+import { EcoBrand } from './EcoBrand';
 export const date = (n: number) =>
   new Intl.DateTimeFormat('ko-KR', {
     month: 'long',
@@ -12,10 +13,7 @@ export const date = (n: number) =>
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <Tag size={30} fill="currentColor" strokeWidth={1.5} />
-      </span>
-      TagBack
+      <EcoBrand />
     </span>
   );
 }

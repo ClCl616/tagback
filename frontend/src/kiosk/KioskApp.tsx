@@ -1,4 +1,6 @@
 import { ItemPicture } from '../shared/ItemPicture';
+import rentIllustration from '../assets/refined-eco/illustrations/kiosk-rent.webp';
+import returnIllustration from '../assets/refined-eco/illustrations/kiosk-return.webp';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Inbox,
@@ -407,6 +409,8 @@ function CustomerKiosk({ openAdmin }: { openAdmin: () => void }) {
     <div
       className={`kiosk-shell kiosk-v2 ${platform.tablet ? 'kiosk-tablet' : 'kiosk-desktop'}`}
       data-platform={platform.tablet ? 'tablet' : 'desktop'}
+      data-tb-profile="kiosk"
+      data-stage={stage}
     >
       <header className="kiosk-header">
         <button
@@ -477,12 +481,10 @@ function CustomerKiosk({ openAdmin }: { openAdmin: () => void }) {
                 disabled={!readerReady || !serviceReady}
               >
                 <div className="action-illustration" aria-hidden="true">
-                  <PackageCheck />
+                  <img src={rentIllustration} alt="" />
                 </div>
                 <h2>대여하기</h2>
-                <p>사용자 웹의 이용 코드를 준비해 주세요.</p>
                 <span className="action-footer">
-                  {'코드 입력부터 시작해요'}
                   <ArrowRight />
                 </span>
               </button>
@@ -492,12 +494,10 @@ function CustomerKiosk({ openAdmin }: { openAdmin: () => void }) {
                 disabled={!readerReady || !serviceReady}
               >
                 <div className="action-illustration return-illustration" aria-hidden="true">
-                  <Inbox />
+                  <img src={returnIllustration} alt="" />
                 </div>
                 <h2>반납하기</h2>
-                <p>이용 코드와 반납할 물품을 준비해 주세요.</p>
                 <span className="action-footer">
-                  {'NFC 인식부터 시작해요'}
                   <ArrowRight />
                 </span>
               </button>

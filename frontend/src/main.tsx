@@ -6,7 +6,7 @@ import KioskEntry from './kiosk/KioskEntry';
 import AdminApp from './admin/AdminApp';
 import './web-fonts.css';
 import './styles.css';
-import './forest-gallery.css';
+import './refined-eco.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

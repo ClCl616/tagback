@@ -1,4 +1,11 @@
 import { test, expect } from '@playwright/test';
+test.use({
+  viewport: { width: 390, height: 844 },
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+  isMobile: true,
+  hasTouch: true,
+});
 
 async function server(page: import('@playwright/test').Page) {
   let signedIn = false;
@@ -38,8 +45,8 @@ test('initial connection failure remains recoverable after closing popup', async
   await expect(page.getByRole('heading', { name: '서비스에 연결하지 못했어요' })).toBeVisible();
   await page.unroute('**/api/v1/auth/session');
   await page.getByRole('button', { name: '다시 시도', exact: true }).click();
-  await expect(page.getByRole('link', { name: '로그인', exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: '모바일 메뉴' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '이용 코드 보기', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: '모바일 메뉴' })).toHaveCount(1);
 });
 
 test.beforeEach(async ({ page }) => {

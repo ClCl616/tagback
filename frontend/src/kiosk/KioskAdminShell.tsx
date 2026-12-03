@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { MemoryRouter, UNSAFE_LocationContext } from 'react-router-dom';
+import { MemoryRouter, UNSAFE_LocationContext, useLocation, Link } from 'react-router-dom';
+import { KioskSystem } from './KioskSystem';
+import { EcoBrand } from '../shared/EcoBrand';
 import AdminWeb from '../admin/AdminWeb';
 import { KioskAdminContext } from '../admin/KioskAdminContext';
 import { kioskRequest } from '../kiosk-host/transport';
@@ -129,8 +131,16 @@ export default function KioskAdmin({ close }: { close: () => void }) {
   return (
     <div className={authenticated ? 'kiosk-admin shared-kiosk-admin' : 'kiosk-admin ka-auth'}>
       <header>
-        <strong>TagBack · {authenticated ? '관리자 모드' : '관리자 인증'}</strong>
-        <button onClick={() => void leave()}>이용 화면으로</button>
+        <strong className="eco-admin-brand">
+          <EcoBrand />
+          {authenticated ? '관리자 모드' : '관리자 인증'}
+        </strong>
+        <button
+          className={authenticated ? 'eco-admin-top-exit' : undefined}
+          onClick={() => void leave()}
+        >
+          이용 화면으로
+        </button>
         {authenticated && window.tagbackKioskHost?.openOperatorPanel && (
           <button onClick={() => void window.tagbackKioskHost?.openOperatorPanel?.()}>
             연결 설정
@@ -148,6 +158,11 @@ export default function KioskAdmin({ close }: { close: () => void }) {
           }}
         >
           <EmbeddedAdmin />
+          <footer className="eco-admin-footer">
+            <button aria-label="이용 화면으로" onClick={() => void leave()}>
+              관리자 모드 종료
+            </button>
+          </footer>
         </KioskAdminContext.Provider>
       ) : (
         <form
@@ -208,10 +223,24 @@ function EmbeddedAdmin() {
   return ready ? (
     <UNSAFE_LocationContext.Provider value={null!}>
       <MemoryRouter initialEntries={['/admin']}>
-        <AdminWeb />
+        <AdminWorkspace />
       </MemoryRouter>
     </UNSAFE_LocationContext.Provider>
   ) : (
     <p>관리자 화면을 준비하고 있습니다.</p>
+  );
+}
+
+function AdminWorkspace() {
+  const location = useLocation();
+  return location.pathname === '/admin' ? (
+    <KioskSystem />
+  ) : (
+    <>
+      <Link className="eco-system-back" to="/admin">
+        시스템 관리로
+      </Link>
+      <AdminWeb />
+    </>
   );
 }

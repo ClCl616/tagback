@@ -57,6 +57,9 @@ import { publicCatalogHttp } from '../shared/catalogHttp';
 import AuthFlow from './AuthFlow';
 import './user-web.css';
 import './mobile-viewport.css';
+import { EcoBrand } from '../shared/EcoBrand';
+import { useMobileExperience } from './useMobileExperience';
+import { MessagePopup } from '../shared/ui';
 
 type AuthState = { token: string; epoch: number; setToken: (token: string) => void };
 const Auth = createContext<AuthState>({ token: '', epoch: 0, setToken: () => {} });
@@ -74,8 +77,7 @@ const stamp = (value: number) =>
 export function UserBrand() {
   return (
     <span className="uw-brand">
-      <Tag aria-hidden="true" size={32} strokeWidth={2.4} />
-      <span>TagBack</span>
+      <EcoBrand />
     </span>
   );
 }
@@ -194,15 +196,6 @@ function Pill({ tone = 'blue', children }: { tone?: string; children: ReactNode 
     </span>
   );
 }
-function ItemIcon({ name }: { name: string }) {
-  return (
-    <span className="uw-item-icon" aria-hidden="true">
-      <Box size={32} strokeWidth={1.6} />
-      <span>{name.slice(0, 1)}</span>
-    </span>
-  );
-}
-
 type CodeState = { code?: Code; busy: boolean; error?: unknown; issue: () => Promise<void> };
 const CodeContext = createContext<CodeState>({ busy: false, issue: async () => {} });
 function CodeProvider({ children }: { children: ReactNode }) {
@@ -298,8 +291,9 @@ function CodeCard({ compact = false }: { compact?: boolean }) {
 }
 const menu = [
   { to: '/mobile/items', label: '물품 조회', icon: Box },
-  { to: '/mobile/rentals', label: '내 대여 현황', icon: ClipboardList },
+  { to: '/mobile/rentals', label: '내 대여', icon: ClipboardList },
   { to: '/mobile/history', label: '이용 이력', icon: History },
+  { to: '/mobile/account', label: '내 정보', icon: UserRound },
 ];
 const savedPositions = new Map<
   string,
@@ -307,6 +301,7 @@ const savedPositions = new Map<
 >();
 function Layout() {
   const { token } = useAuth();
+  const mobile = useMobileExperience();
   const location = useLocation();
   const navigationType = useNavigationType();
   const authScreen = /^\/mobile\/(login|signup|recover|change-phone)/.test(location.pathname);
@@ -391,18 +386,22 @@ function Layout() {
             <Link to="/mobile" aria-label="TagBack 홈" className="uw-mobile-brand">
               <UserBrand />
             </Link>
-            <nav className="uw-top-nav" aria-label="사용자 메뉴">
-              {menu.map(({ to, label, icon: Icon }) => (
-                <NavLink key={to} to={to}>
-                  <Icon size={20} aria-hidden="true" />
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-            <Link className="uw-account-link" to="/mobile/account" aria-label="내 계정">
-              <UserRound size={22} />
-              <span>내 정보</span>
-            </Link>
+            {mobile && (
+              <nav className="uw-top-nav" aria-label="사용자 메뉴">
+                {menu.map(({ to, label, icon: Icon }) => (
+                  <NavLink key={to} to={to}>
+                    <Icon size={20} aria-hidden="true" />
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
+            {mobile && (
+              <Link className="uw-account-link" to="/mobile/account" aria-label="내 계정">
+                <UserRound size={22} />
+                <span>내 정보</span>
+              </Link>
+            )}
           </header>
         )}
         <main
@@ -418,7 +417,7 @@ function Layout() {
           <Outlet />
         </main>
       </div>
-      {!authScreen && token && (
+      {!authScreen && mobile && (
         <nav className="uw-bottom-nav" aria-label="모바일 메뉴">
           {menu
             .filter(() => true)
@@ -441,77 +440,6 @@ function Layout() {
             })}
         </nav>
       )}
-    </div>
-  );
-}
-function GuestHome() {
-  return (
-    <section className="uw-welcome uw-card">
-      <UserBrand />
-      <div className="uw-welcome-art">
-        <Box size={70} strokeWidth={1.4} />
-      </div>
-      <Heading
-        title="필요한 물품을 가볍게 빌려보세요"
-        description="물품을 찾아보고, 이용 코드로 현장 키오스크에서 대여·반납하세요."
-      />
-      <Link className="primary full" to="/mobile/login">
-        로그인
-      </Link>
-      <Link className="uw-text-link" to="/mobile/items">
-        물품 둘러보기 <ArrowRight size={18} />
-      </Link>
-    </section>
-  );
-}
-function HomePage() {
-  const { token } = useAuth();
-  return token ? <MemberHome /> : <GuestHome />;
-}
-function MemberHome() {
-  const { token } = useAuth();
-  const rentals = useResource(() => api.rentals(token), [token], true, true);
-  const rows = rentals.data?.filter((x) => !x.returnedAt);
-  return (
-    <div className="uw-depot-home">
-      <h1 className="uw-sr-only">홈</h1>
-      <div className="uw-depot-grid">
-        <div className="uw-ticket">
-          <CodeCard compact />
-        </div>
-        <section className="uw-card uw-home-rentals uw-depot-rentals">
-          <div className="uw-section-title">
-            <h2>대여 중인 물품</h2>
-            {rows && <span>{rows.length}개</span>}
-            <Link className="uw-text-link" to="/mobile/rentals">
-              전체 보기 <ChevronRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-          <RefreshStatus resource={rentals} />
-          {rentals.loading ? (
-            <Loading />
-          ) : rentals.error ? (
-            <Failure error={rentals.error} retry={rentals.reload} />
-          ) : !rows?.length ? (
-            <State title="대여 중인 물품이 없어요">
-              <Link className="uw-text-link" to="/mobile/items">
-                물품 둘러보기 <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </State>
-          ) : (
-            <div
-              className="uw-rental-list"
-              data-scroll-region
-              tabIndex={0}
-              aria-label="최근 대여 물품"
-            >
-              {rows.slice(0, 3).map((row) => (
-                <RentalRow key={row.id} row={row} compact />
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
     </div>
   );
 }
@@ -556,6 +484,8 @@ const itemState: Record<string, string> = {
   pending: '태그 등록 대기',
 };
 function CatalogPage() {
+  const mobile = useMobileExperience();
+  const [showGuide, setShowGuide] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -589,10 +519,12 @@ function CatalogPage() {
     <>
       <div className="uw-catalog-heading-controls" hidden={!!selected}>
         <Heading title="물품 조회">
-          <button className="secondary" onClick={r.reload} disabled={r.loading}>
-            <RefreshCw size={18} />
-            새로고침
-          </button>
+          {mobile && (
+            <Link className="primary uw-catalog-code" to="/mobile/code">
+              <Ticket size={20} />
+              이용 코드 보기
+            </Link>
+          )}
         </Heading>
         <div className="uw-catalog-controls">
           <label className="uw-search">
@@ -609,14 +541,6 @@ function CatalogPage() {
               </button>
             )}
           </label>
-          <Link className="primary uw-catalog-code" to="/mobile/code">
-            <Ticket size={20} />
-            이용 코드 보기
-          </Link>
-          <p className="uw-station">
-            <MapPin size={18} />
-            {r.data?.stations[0]?.name || '대여소 확인 중'}
-          </p>
           <label className="uw-available-filter">
             <input
               type="checkbox"
@@ -638,6 +562,23 @@ function CatalogPage() {
             ))}
           </div>
         </div>
+        {!mobile && (
+          <div className="eco-mobile-guide">
+            <Info aria-hidden="true" />
+            <p>
+              로그인 및 이용 코드 발급은 모바일에서 가능합니다. 대여·반납은 키오스크에서 진행합니다.
+            </p>
+            <button className="primary" onClick={() => setShowGuide(true)}>
+              모바일 이용 안내 <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
+        {showGuide && (
+          <MessagePopup title="모바일 이용 안내" onClose={() => setShowGuide(false)}>
+            <p>휴대폰 브라우저에서 아래 주소를 열어 주세요.</p>
+            <p className="eco-access-url">{window.location.origin}/mobile</p>
+          </MessagePopup>
+        )}
       </div>
       {!selected && <RefreshStatus resource={r} />}
       {kinds && !selected && <p className="uw-result-count">전체 {kinds.length}개 물품</p>}
@@ -681,18 +622,14 @@ function CatalogPage() {
                   state={{ catalogOverlay: true }}
                 >
                   <div className="uw-product-art">
-                    {k.image ? (
-                      <img src={k.image} alt={k.name || k.label} />
-                    ) : (
-                      <ItemIcon name={k.name || k.label} />
-                    )}
+                    <ItemPicture src={k.image} alt={k.name || k.label} />
                   </div>
-                  <span className="uw-category">
-                    {r.data?.kinds.find((kind) => kind.id === k.kindId)?.category || '물품'}
-                  </span>
-                  <span className="uw-caption">#{k.id}</span>
                   <h2>{k.name}</h2>
                   <Pill tone={available ? 'green' : 'gray'}>{itemState[k.status]}</Pill>
+                  <span className="eco-item-location">
+                    <MapPin size={15} />
+                    {r.data?.stations[0]?.name}
+                  </span>
                   <span className="uw-product-detail">
                     상세 보기 <ChevronRight size={16} />
                   </span>
@@ -724,10 +661,11 @@ function ItemDetails({
 }) {
   const item = catalog.items.find((i) => i.id === kindId)!;
   const kind = catalog.kinds.find((k) => k.id === item.kindId);
+  const mobile = useMobileExperience();
   return (
     <div className="uw-item-detail">
       <div className="uw-product-art">
-        {item.image ? <img src={item.image} alt={item.label} /> : <ItemIcon name={item.label} />}
+        <ItemPicture src={item.image} alt={item.label} />
       </div>
       <div className="uw-detail-information">
         <span className="uw-category">{kind?.category || '물품'}</span>
@@ -747,12 +685,22 @@ function ItemDetails({
             <dt>대여소</dt>
             <dd>{catalog.stations[0]?.name}</dd>
           </div>
+          {kind?.totalCount !== undefined && (
+            <div>
+              <dt>종류별 대여 가능 / 전체</dt>
+              <dd>
+                {kind.availableCount} / {kind.totalCount}
+              </dd>
+            </div>
+          )}
         </dl>
         <Notice>대여와 반납은 키오스크에서 진행해요.</Notice>
-        <Link className="primary" to="/mobile/code">
-          <Ticket size={20} />
-          이용 코드 보기
-        </Link>
+        {mobile && (
+          <Link className="primary" to="/mobile/code">
+            <Ticket size={20} />
+            이용 코드 보기
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -1089,7 +1037,7 @@ function RentalDetails({ row }: { row: Rental }) {
         <>
           <Notice>
             <strong>반납은 키오스크에서 진행해 주세요.</strong>
-            <p>이용 코드 입력 → NFC 인식 → 상태 선택 → 반납 확정</p>
+            <p>NFC 인식 → 상태 선택 → 이용 코드 입력 → 반납 확정</p>
           </Notice>
           <Link to="/mobile/code" className="primary full">
             이용 코드 보기
@@ -1177,7 +1125,7 @@ function Protected({ children }: { children: ReactNode }) {
   );
 }
 
-export default function UserWeb() {
+function MobileUserWeb() {
   const [token, setTokenState] = useState('');
   const [epoch, setEpoch] = useState(0);
   const sessionRevision = useRef(0);
@@ -1249,7 +1197,7 @@ export default function UserWeb() {
     };
   }, []);
   return (
-    <div className="user-web">
+    <div className="user-web" data-tb-profile="user-mobile">
       <Auth.Provider value={{ token, epoch, setToken }}>
         {!ready ? (
           <div className="uw-boot">
@@ -1276,7 +1224,7 @@ export default function UserWeb() {
           <CodeProvider>
             <Routes>
               <Route element={<Layout />}>
-                <Route index element={<HomePage key={epoch} />} />
+                <Route index element={<Navigate to="/mobile/items" replace />} />
                 <Route path="items" element={<CatalogPage />} />
                 <Route path="items/:id" element={<LegacyItemDetail />} />
                 <Route path="login" element={<AuthPage key="login" />} />
@@ -1337,6 +1285,23 @@ export default function UserWeb() {
           </CodeProvider>
         )}
       </Auth.Provider>
+    </div>
+  );
+}
+
+export default function UserWeb() {
+  const mobile = useMobileExperience();
+  if (mobile) return <MobileUserWeb />;
+  return (
+    <div className="user-web eco-public" data-tb-profile="user-pc">
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Navigate to="/mobile/items" replace />} />
+          <Route path="items" element={<CatalogPage />} />
+          <Route path="items/:id" element={<LegacyItemDetail />} />
+          <Route path="*" element={<Navigate to="/mobile/items" replace />} />
+        </Route>
+      </Routes>
     </div>
   );
 }

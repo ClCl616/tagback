@@ -31,6 +31,7 @@ import { allPages } from '../shared/http';
 import { parseItem } from '../shared/catalogHttp';
 import '../mobile/user-web.css';
 import './admin-web.css';
+import { EcoBrand } from '../shared/EcoBrand';
 
 export const itemLabels: Record<string, string> = {
   pending: '태그 등록 대기',
@@ -103,8 +104,7 @@ const menus = [
 function Brand() {
   return (
     <Link className="aw-brand" to="/admin">
-      <Tag size={29} />
-      <strong>TagBack</strong>
+      <EcoBrand />
       <span>관리자</span>
     </Link>
   );
@@ -471,7 +471,7 @@ function Workspace({
   const page = Math.max(1, Math.min(pages, Number.isFinite(rawPage) ? Math.floor(rawPage) : 1));
   const selectedRecord = (userView ? data.users : data.rentals).find((r) => r.id === selected);
   return (
-    <div className="admin-web aw-shell">
+    <div className="admin-web aw-shell" data-tb-profile="admin-pc">
       <aside className={'aw-sidebar ' + (menuOpen ? 'is-open' : '')}>
         <Brand />
         <div className="aw-nav-caption">운영 관리</div>
@@ -591,7 +591,8 @@ function Workspace({
               </section>
             )}
             {section === 'items' && !selected && (
-              <section className="aw-card aw-kind-summary" aria-label="종류별 물품">
+              <details className="aw-card aw-kind-summary" aria-label="종류별 물품">
+                <summary>종류별 수량 보기</summary>
                 <div className="aw-section-heading">
                   <h2>물품 종류</h2>
                   <Link to="/admin/inventory">개별 실물 재고 관리</Link>
@@ -638,10 +639,10 @@ function Workspace({
                     </tbody>
                   </table>
                 </div>
-              </section>
+              </details>
             )}
             <div className={'aw-master-detail ' + (selected ? 'has-selection' : '')}>
-              <section className="aw-card aw-list">
+              <section className={`aw-card aw-list ${itemView ? 'eco-item-list' : ''}`}>
                 {section === 'tags' && (
                   <div className="aw-tabs" aria-label="태그 상태">
                     {[
@@ -951,40 +952,60 @@ function Workspace({
 function Overview({ data }: { data: AdminData }) {
   const recent = [...data.rentals]
     .sort((a, b) => Date.parse(b.rentedAt!) - Date.parse(a.rentedAt!))
-    .slice(0, 6);
-  const overdue = data.rentals
-    .filter((r) => r.status === 'OVERDUE')
-    .sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!))
-    .slice(0, 6);
+    .slice(0, 5);
+  const states = ['AVAILABLE', 'RENTED', 'INSPECTION', 'REPAIR', 'TAG_PENDING'];
+  const stateColors = [
+    'var(--tb-forest-primary)',
+    'var(--tb-soft-sage)',
+    'var(--tb-maintenance-bg)',
+    'var(--tb-danger-bg)',
+    'var(--tb-sand-beige)',
+  ];
+  let angle = 0;
+  const segments = states.map((status, index) => {
+    const start = angle;
+    angle += data.items.length
+      ? (data.items.filter((item) => item.status === status).length / data.items.length) * 360
+      : 0;
+    return `${stateColors[index]} ${start}deg ${angle}deg`;
+  });
   return (
     <>
+      <nav className="eco-quick-links" aria-label="관리 바로가기">
+        <Link to="/admin/items">
+          <Box />
+          물품 관리
+        </Link>
+        <Link to="/admin/rentals">
+          <ClipboardList />
+          대여 내역
+        </Link>
+        <Link to="/admin/users">
+          <Users />
+          회원 관리
+        </Link>
+        <Link to="/admin/inventory">
+          <Radio />
+          물품 상태
+        </Link>
+      </nav>
       <section className="aw-stats fg-operating-stats" aria-label="운영 수량">
         {[
-          ['전체 실물', data.items.length, '/admin/inventory'],
-          [
-            '대여 가능',
-            data.items.filter((i) => i.status === 'AVAILABLE').length,
-            '/admin/inventory?status=available',
-          ],
-          [
-            '미반납 (연체 포함)',
-            data.rentals.filter((r) => r.status !== 'RETURNED').length,
-            '/admin/rentals',
-          ],
-          [
-            '연체',
-            overdue.length === 6
-              ? data.rentals.filter((r) => r.status === 'OVERDUE').length
-              : overdue.length,
-            '/admin/overdue',
-          ],
+          ['전체 물품', data.items.length, '/admin/items'],
+          ...states
+            .slice(0, 4)
+            .map((status) => [
+              itemLabels[status],
+              data.items.filter((i) => i.status === status).length,
+              '/admin/inventory?status=' + status.toLowerCase(),
+            ]),
         ].map(([label, count, href]) => (
-          <Link key={label} to={String(href)}>
+          <Link key={String(label)} to={String(href)}>
             <div>
               <span>{label}</span>
               <strong>
                 {count}
-                <small>{label === '전체 실물' || label === '대여 가능' ? '개' : '건'}</small>
+                <small>개</small>
               </strong>
             </div>
           </Link>
@@ -993,36 +1014,113 @@ function Overview({ data }: { data: AdminData }) {
       <div className="aw-overview-grid">
         <section className="aw-card">
           <div className="aw-section-heading">
-            <div>
-              <h2>연체 목록</h2>
-            </div>
-            <Link to="/admin/overdue">
-              전체 보기 <ArrowRight size={16} />
-            </Link>
-          </div>
-          <RecordLinks rows={overdue} empty="현재 연체 내역이 없어요" />
-        </section>
-        <section className="aw-card">
-          <div className="aw-section-heading">
-            <div>
-              <h2>최근 대여 내역</h2>
-            </div>
+            <h2>최근 대여 내역</h2>
             <Link to="/admin/rentals">
               전체 보기 <ArrowRight size={16} />
             </Link>
           </div>
-          <RecordLinks rows={recent} />
+          {recent.length ? (
+            <table className="eco-dashboard-table">
+              <thead>
+                <tr>
+                  <th>일시</th>
+                  <th>물품</th>
+                  <th>사용자</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((r) => (
+                  <tr key={r.id}>
+                    <td>{formatDate(r.rentedAt)}</td>
+                    <td>
+                      <Link to={'/admin/rentals?selected=' + r.id}>{r.name}</Link>
+                    </td>
+                    <td>{r.detail}</td>
+                    <td>
+                      <Badge value={r.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty title="표시할 내역이 없어요" />
+          )}
+        </section>
+        <section className="aw-card">
+          <div className="aw-section-heading">
+            <h2>물품 상태</h2>
+          </div>
+          <div className="eco-stock-distribution">
+            <div
+              className="eco-stock-ring"
+              aria-hidden="true"
+              style={{
+                background: data.items.length
+                  ? `conic-gradient(${segments.join(',')})`
+                  : 'var(--tb-warm-border)',
+              }}
+            >
+              <strong>{data.items.length}개</strong>
+            </div>
+            <dl className="eco-stock-list">
+              {states.map((status) => (
+                <div key={status}>
+                  <dt>
+                    <Badge value={status} />
+                  </dt>
+                  <dd>{data.items.filter((i) => i.status === status).length}개</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
       </div>
-      <section className="aw-overview-totals" aria-label="전체 현황">
-        <Link to="/admin/items">
-          등록 물품 <strong>{data.items.length}개</strong>
-          <ArrowRight size={16} />
-        </Link>
-        <Link to="/admin/rentals">
-          대여 중 <strong>{data.rentals.filter((r) => r.status !== 'RETURNED').length}건</strong>
-          <ArrowRight size={16} />
-        </Link>
+      <section className="aw-card eco-overview-items">
+        <div className="aw-section-heading">
+          <h2>물품 관리</h2>
+          <Link to="/admin/items">
+            전체 보기 <ArrowRight size={16} />
+          </Link>
+        </div>
+        {data.catalog.items.length ? (
+          <div className="aw-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>물품</th>
+                  <th>종류</th>
+                  <th>상태</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.catalog.items.slice(0, 5).map((item) => (
+                  <tr key={item.id}>
+                    <td data-label="물품">
+                      <Link className="aw-row-link" to={'/admin/items?selected=' + item.id}>
+                        <ItemPicture src={item.image} alt={item.name} />
+                        {item.name}
+                      </Link>
+                    </td>
+                    <td data-label="종류">
+                      {data.catalog.kinds.find((k) => k.id === item.kindId)?.name}
+                    </td>
+                    <td data-label="상태">
+                      <Badge value={item.status} />
+                    </td>
+                    <td data-label="관리">
+                      <Link to={'/admin/items?selected=' + item.id}>상세 보기</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty title="등록된 물품이 없어요" />
+        )}
       </section>
     </>
   );
