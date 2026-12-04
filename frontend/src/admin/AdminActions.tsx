@@ -5,6 +5,7 @@ import type { Catalog, Item, ItemStatus } from '../shared/types';
 import { ServiceError } from '../shared/serviceError';
 import { adminApi } from './adminApi';
 import { Badge, Failure, itemLabels, useAdminError } from './AdminWeb';
+import { ImageSelection, saveItemImage } from './ImageSelection';
 
 function Dialog({
   title,
@@ -89,7 +90,7 @@ function Dialog({
     </dialog>
   );
 }
-function useOperation() {
+export function useOperation() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
   const lock = useRef(false),
@@ -131,12 +132,14 @@ export function ItemEditor({
   const [label, setLabel] = useState(original?.name || '');
   const [kindId, setKindId] = useState(original?.kindId || '');
   const [uncertain, setUncertain] = useState(false);
+  const [image, setImage] = useState<File>();
+  const [savedItem, setSavedItem] = useState<Item>();
   const op = useOperation();
   return (
     <Dialog
       page
       title={original ? '물품 수정' : '물품 등록'}
-      close={() => close(uncertain)}
+      close={() => close(uncertain || !!savedItem)}
       busy={op.busy}
     >
       <form
@@ -144,23 +147,28 @@ export function ItemEditor({
           e.preventDefault();
           if (uncertain) return;
           void op.run(async () => {
-            try {
-              await adminApi.save('', { label, kindId }, original);
-              if (op.alive.current)
-                saved(
-                  original
-                    ? '물품 정보를 수정했습니다. 태그 변경은 키오스크에서 진행하세요.'
-                    : '태그 등록 대기로 저장했습니다. 키오스크에서 태그를 연결하면 대여할 수 있습니다.',
-                );
-            } catch (e) {
-              if (op.alive.current && e instanceof ServiceError && e.code === 'UNKNOWN')
-                setUncertain(true);
-              throw e;
-            }
+            let item = savedItem;
+            if (!item)
+              try {
+                item = await adminApi.save('', { label, kindId }, original);
+                if (op.alive.current) setSavedItem(item);
+              } catch (e) {
+                if (op.alive.current && e instanceof ServiceError && e.code === 'UNKNOWN')
+                  setUncertain(true);
+                throw e;
+              }
+            if (!op.alive.current) return;
+            if (image) await saveItemImage(item.id, image);
+            if (op.alive.current)
+              saved(
+                original
+                  ? '물품 정보를 수정했습니다. 태그 변경은 키오스크에서 진행하세요.'
+                  : '태그 등록 대기로 저장했습니다. 키오스크에서 태그를 연결하면 대여할 수 있습니다.',
+              );
           });
         }}
       >
-        <fieldset disabled={op.busy || uncertain}>
+        <fieldset disabled={op.busy || uncertain || !!savedItem}>
           <label>
             물품명
             <input
@@ -189,12 +197,20 @@ export function ItemEditor({
             </select>
           </label>
         </fieldset>
+        <fieldset disabled={op.busy || uncertain}>
+          <ImageSelection label="개별 이미지" file={image} onChange={setImage} />
+        </fieldset>
+        {savedItem && (
+          <p className="aw-notice" role="status">
+            물품 정보는 저장되었습니다. 이미지만 다시 저장하거나 닫을 수 있습니다.
+          </p>
+        )}
         {!catalog.kinds.length && (
           <p className="aw-warning">등록된 물품 종류가 없어 저장할 수 없습니다.</p>
         )}
         <p className="aw-help">
           {original
-            ? '물품 정보만 수정합니다. 태그 등록·교체는 리더기가 연결된 키오스크의 관리자 모드에서 진행하세요.'
+            ? '태그 등록·교체는 리더기가 연결된 키오스크의 관리자 모드에서 진행하세요.'
             : '태그 없이 등록하며 대여는 불가능합니다. 키오스크 관리자 모드에서 이 물품을 선택하고 태그를 연결해 주세요.'}
         </p>
         {uncertain && (
@@ -204,14 +220,22 @@ export function ItemEditor({
         )}
         <Failure error={op.error} />
         <footer>
-          <button type="button" disabled={op.busy} onClick={() => close(uncertain)}>
+          <button type="button" disabled={op.busy} onClick={() => close(uncertain || !!savedItem)}>
             닫기
           </button>
           <button
             className="aw-primary"
             disabled={op.busy || uncertain || !kindId || !label.trim()}
           >
-            {op.busy ? '저장 중…' : original ? '변경사항 저장' : '등록하기'}
+            {op.busy
+              ? '저장 중…'
+              : savedItem
+                ? image
+                  ? '이미지 저장'
+                  : '완료'
+                : original
+                  ? '변경사항 저장'
+                  : '등록하기'}
           </button>
         </footer>
       </form>

@@ -1,5 +1,8 @@
 # 문서·실행·증거 인덱스
 
+> **수정 후 추적 (2026-12-04):** [F01~F09 수정·검증](implementation-compliance-fixes.md) 완료(FIXED). 이 문서의 원문 요구사항 판정·상태 커버리지·해시는 최초 감사 시점 기록이다. FIXED는 연결된 결함 조건의 해결이며, 관련 화면 전체 요구를 일괄 PASS로 바꾸지 않는다. 실제 API/실물/접근성 잔여 B01~B06은 유지한다.
+
+
 2026-12-04, C:/Projects/tagback, 감사 구현 HEAD 43aa21cfca45a3d493475e5912d383b5805b6e48. Git의 마지막 변경 시각은 작성일 보장이 아니다. 패키지 미추적 파일은 Git 시점 없음; 문서 내용의 v1.3 전환 선언과 2026-12-03 전달 이력을 기준으로 적용했다.
 
 ## 자료 목록 및 최신성
@@ -116,42 +119,42 @@
 | [frontend/test-results/audit-evidence/UP-css-zoom-200.png](../../frontend/test-results/audit-evidence/UP-css-zoom-200.png) | 2877223 | ceecf482cd44707eaa2acbcb555d26ae209c9c0024208c45b09b801c01561cdd |
 | [frontend/test-results/audit-evidence/UP-long-many-image-failed.png](../../frontend/test-results/audit-evidence/UP-long-many-image-failed.png) | 2174947 | 9417167fc78bf1952bff6c3e147c34b1dff11f439c05450218dedb36659bbe37 |
 | [frontend/test-results/audit-evidence/zoom.json](../../frontend/test-results/audit-evidence/zoom.json) | 57 | 3a334e41f8b509bbab24301054be5bf64ecc2a437e29ce36e970454f5a2378a5 |
-| [frontend/test-results/refined-eco/AD-02-1440.png](../../frontend/test-results/refined-eco/AD-02-1440.png) | 415697 | f85821f4f8b66925439a8aa553fbc1042a4ced2bb38efe5642df7163019bfcca |
-| [frontend/test-results/refined-eco/AD-02-390.png](../../frontend/test-results/refined-eco/AD-02-390.png) | 125846 | 0cdd3c154668268190a5429fcefcc470e0b6e627c3f749785e7e4e62620e70b2 |
-| [frontend/test-results/refined-eco/AD-02-768.png](../../frontend/test-results/refined-eco/AD-02-768.png) | 256987 | 3f23efdf4b95b9c7852d093ba84763792792590740c0a11b47760dafa5974441 |
-| [frontend/test-results/refined-eco/AD-03-1440.png](../../frontend/test-results/refined-eco/AD-03-1440.png) | 352883 | cd3b82fadde0272944713a5360b08b051dfb15fffb751564bde9ba99baa8c5a2 |
-| [frontend/test-results/refined-eco/AD-03-390.png](../../frontend/test-results/refined-eco/AD-03-390.png) | 140658 | 90ed831b68e5ef319e653bd9863e304462e2930d3ee7e09b9d27bff40391d56b |
-| [frontend/test-results/refined-eco/AD-03-768.png](../../frontend/test-results/refined-eco/AD-03-768.png) | 208292 | c298eacf04cd38ff623efc241118e25a20008ed0ec6980e9afdc2c40977f0c3c |
-| [frontend/test-results/refined-eco/AD-04-1440.png](../../frontend/test-results/refined-eco/AD-04-1440.png) | 533074 | 8651f4c4e2b31f7024d18904e764b48506300fec192cd22838b7a8ad4d233351 |
-| [frontend/test-results/refined-eco/AD-04-390.png](../../frontend/test-results/refined-eco/AD-04-390.png) | 139004 | 0f33be1f6f70d684764853d280a1d3f04e062102a1a3284d02267063cf4408dc |
-| [frontend/test-results/refined-eco/AD-04-768.png](../../frontend/test-results/refined-eco/AD-04-768.png) | 252696 | 4b2daeeedc78ce687e4cc6e01c4810b388ac28a209beebcdfe577b3f29d4c80e |
-| [frontend/test-results/refined-eco/AD-07-1440.png](../../frontend/test-results/refined-eco/AD-07-1440.png) | 493944 | df649447f04b697747a42a37d76e929fa6a688f9212f59d51eb5f66fa6e02e80 |
-| [frontend/test-results/refined-eco/AD-07-390.png](../../frontend/test-results/refined-eco/AD-07-390.png) | 112158 | c8a720b0942596fdb033cc2030c401d176d22514889372c013b89a38b7844458 |
-| [frontend/test-results/refined-eco/AD-07-768.png](../../frontend/test-results/refined-eco/AD-07-768.png) | 238909 | 7485a171a1034bbfc589303b62fa62199ca4c10b61a8eb109b2c79b4b0011731 |
-| [frontend/test-results/refined-eco/AD-08-1440.png](../../frontend/test-results/refined-eco/AD-08-1440.png) | 514273 | 375d23447523b2f758fdea318ac54370cbd07821a25db685d24a885bbb6921b4 |
-| [frontend/test-results/refined-eco/AD-08-390.png](../../frontend/test-results/refined-eco/AD-08-390.png) | 124762 | 3f681306a381bdd76b7207b7c072f3b9ef5f46c7c2a64bb8e119d8e6b3e0016d |
-| [frontend/test-results/refined-eco/AD-08-768.png](../../frontend/test-results/refined-eco/AD-08-768.png) | 249173 | ee529011fe3448aee59b8a1515c48694b080e3c3698b325d70f67c72f604dd19 |
-| [frontend/test-results/refined-eco/AD-10-1440.png](../../frontend/test-results/refined-eco/AD-10-1440.png) | 488047 | 36cdf705163f85b0d575b4050b6f397b7f3ce683cccb3bbfaad02b40d31cbce3 |
-| [frontend/test-results/refined-eco/AD-10-390.png](../../frontend/test-results/refined-eco/AD-10-390.png) | 109317 | 9e8c4fe8f5e514e9f2967369ee933ca1903118066a203518695891b6fa7ecc64 |
-| [frontend/test-results/refined-eco/AD-10-768.png](../../frontend/test-results/refined-eco/AD-10-768.png) | 239039 | 5e3fbcc003acdc67395dbe191523d88d855323554cb943371bdfac758542ba0e |
-| [frontend/test-results/refined-eco/KA-02-1920.png](../../frontend/test-results/refined-eco/KA-02-1920.png) | 779035 | 05fed6c805eac4b98d5b7f0f781867dc1b48dd8c117fd54da8667d63bd4adabb |
-| [frontend/test-results/refined-eco/KS-01-1920.png](../../frontend/test-results/refined-eco/KS-01-1920.png) | 803238 | fbe4864cd43ce69dd9f252470c192efcdd7c952fb051fa744d1ff7abf6a67f12 |
-| [frontend/test-results/refined-eco/KS-02-1920.png](../../frontend/test-results/refined-eco/KS-02-1920.png) | 896159 | 6968f7d6d4386e93c0e5f9220b821b57a528008ec96dc922934621c49e03ef7e |
-| [frontend/test-results/refined-eco/KS-04-1920.png](../../frontend/test-results/refined-eco/KS-04-1920.png) | 867593 | 80038dbc53691c733526be9af9a32f4dc8188fa649bb4b5fb6824afa30971ba6 |
-| [frontend/test-results/refined-eco/KS-06-1920.png](../../frontend/test-results/refined-eco/KS-06-1920.png) | 971412 | 17cad9762eb773e74b8a9b774c78aba8c640f3c7016d825780105db081f70009 |
-| [frontend/test-results/refined-eco/KS-07-1920.png](../../frontend/test-results/refined-eco/KS-07-1920.png) | 894000 | 20666014e8d2b02e2b14cf34cfb3e9b7c570145b466fed53602ad2b28d696e34 |
-| [frontend/test-results/refined-eco/UM-01-390.png](../../frontend/test-results/refined-eco/UM-01-390.png) | 174019 | 2326c87663648e14dc4905d7e1e6dfc2307d3e9c9ee7427647fe389a88c2d354 |
-| [frontend/test-results/refined-eco/UM-02-390.png](../../frontend/test-results/refined-eco/UM-02-390.png) | 184345 | 00a6f506214095105f4cb65937cb25dfb7f4f2c1d9f318c65ef5244fc50a92ca |
-| [frontend/test-results/refined-eco/UM-05-390.png](../../frontend/test-results/refined-eco/UM-05-390.png) | 122953 | f4efec35977b4d5feecd38624c148b6c72ba1ff53eb17de5a0a12c686e494ad8 |
-| [frontend/test-results/refined-eco/UM-06-390.png](../../frontend/test-results/refined-eco/UM-06-390.png) | 137806 | 0d112970b889f14fe91882d87bb58dc23024cdea9a9ba2f49e71911668bb802a |
-| [frontend/test-results/refined-eco/UM-07-390.png](../../frontend/test-results/refined-eco/UM-07-390.png) | 130624 | c4f45e34870070a7715f82491ebbedb5e8bcb555532d2d6e6b72e2e034152b58 |
-| [frontend/test-results/refined-eco/UM-08-390.png](../../frontend/test-results/refined-eco/UM-08-390.png) | 125752 | ae2be00d707356929973b6bae4ea6b8f58a8c774b83df7930694d58ff29b9fe1 |
-| [frontend/test-results/refined-eco/UM-09-390.png](../../frontend/test-results/refined-eco/UM-09-390.png) | 131547 | b13d5d3d79233cd76836432c98167ca982905b3d2fd84a1612de5b4dec061dff |
-| [frontend/test-results/refined-eco/UP-01-1024.png](../../frontend/test-results/refined-eco/UP-01-1024.png) | 464665 | 52721fbb6a9918aa5cedca89e625b05b1438c4ea83d4da824ef20c7730d7796f |
-| [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/refined-eco/UP-01-1440.png) | 605937 | 867b017e3bf68a961ba220ee5fa4e0b14e7f5e840aa98ca48cf4acf7863b9229 |
-| [frontend/test-results/refined-eco/UP-01-390.png](../../frontend/test-results/refined-eco/UP-01-390.png) | 176044 | 1ec1c7caa9650f2205fa91a7aa5350e50655b82434651ddec6a5a22a8874ba07 |
-| [frontend/test-results/refined-eco/UP-error.png](../../frontend/test-results/refined-eco/UP-error.png) | 713995 | 9964b54f39030677ba96222030007ca602db29570ebea5de6a1361029edbc8f7 |
-| [frontend/test-results/refined-eco/UP-no-results.png](../../frontend/test-results/refined-eco/UP-no-results.png) | 715558 | 8710cbf61e90e361f10a06e285b25223a7ebdeb9f5a54cad73bc9bb396d73e03 |
+| [frontend/test-results/refined-eco/AD-02-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-02-1440.png) | 415697 | f85821f4f8b66925439a8aa553fbc1042a4ced2bb38efe5642df7163019bfcca |
+| [frontend/test-results/refined-eco/AD-02-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-02-390.png) | 125846 | 0cdd3c154668268190a5429fcefcc470e0b6e627c3f749785e7e4e62620e70b2 |
+| [frontend/test-results/refined-eco/AD-02-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-02-768.png) | 256987 | 3f23efdf4b95b9c7852d093ba84763792792590740c0a11b47760dafa5974441 |
+| [frontend/test-results/refined-eco/AD-03-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-03-1440.png) | 352883 | cd3b82fadde0272944713a5360b08b051dfb15fffb751564bde9ba99baa8c5a2 |
+| [frontend/test-results/refined-eco/AD-03-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-03-390.png) | 140658 | 90ed831b68e5ef319e653bd9863e304462e2930d3ee7e09b9d27bff40391d56b |
+| [frontend/test-results/refined-eco/AD-03-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-03-768.png) | 208292 | c298eacf04cd38ff623efc241118e25a20008ed0ec6980e9afdc2c40977f0c3c |
+| [frontend/test-results/refined-eco/AD-04-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-04-1440.png) | 533074 | 8651f4c4e2b31f7024d18904e764b48506300fec192cd22838b7a8ad4d233351 |
+| [frontend/test-results/refined-eco/AD-04-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-04-390.png) | 139004 | 0f33be1f6f70d684764853d280a1d3f04e062102a1a3284d02267063cf4408dc |
+| [frontend/test-results/refined-eco/AD-04-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-04-768.png) | 252696 | 4b2daeeedc78ce687e4cc6e01c4810b388ac28a209beebcdfe577b3f29d4c80e |
+| [frontend/test-results/refined-eco/AD-07-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-07-1440.png) | 493944 | df649447f04b697747a42a37d76e929fa6a688f9212f59d51eb5f66fa6e02e80 |
+| [frontend/test-results/refined-eco/AD-07-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-07-390.png) | 112158 | c8a720b0942596fdb033cc2030c401d176d22514889372c013b89a38b7844458 |
+| [frontend/test-results/refined-eco/AD-07-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-07-768.png) | 238909 | 7485a171a1034bbfc589303b62fa62199ca4c10b61a8eb109b2c79b4b0011731 |
+| [frontend/test-results/refined-eco/AD-08-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-08-1440.png) | 514273 | 375d23447523b2f758fdea318ac54370cbd07821a25db685d24a885bbb6921b4 |
+| [frontend/test-results/refined-eco/AD-08-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-08-390.png) | 124762 | 3f681306a381bdd76b7207b7c072f3b9ef5f46c7c2a64bb8e119d8e6b3e0016d |
+| [frontend/test-results/refined-eco/AD-08-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-08-768.png) | 249173 | ee529011fe3448aee59b8a1515c48694b080e3c3698b325d70f67c72f604dd19 |
+| [frontend/test-results/refined-eco/AD-10-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-10-1440.png) | 488047 | 36cdf705163f85b0d575b4050b6f397b7f3ce683cccb3bbfaad02b40d31cbce3 |
+| [frontend/test-results/refined-eco/AD-10-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-10-390.png) | 109317 | 9e8c4fe8f5e514e9f2967369ee933ca1903118066a203518695891b6fa7ecc64 |
+| [frontend/test-results/refined-eco/AD-10-768.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-10-768.png) | 239039 | 5e3fbcc003acdc67395dbe191523d88d855323554cb943371bdfac758542ba0e |
+| [frontend/test-results/refined-eco/KA-02-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KA-02-1920.png) | 779035 | 05fed6c805eac4b98d5b7f0f781867dc1b48dd8c117fd54da8667d63bd4adabb |
+| [frontend/test-results/refined-eco/KS-01-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-01-1920.png) | 803238 | fbe4864cd43ce69dd9f252470c192efcdd7c952fb051fa744d1ff7abf6a67f12 |
+| [frontend/test-results/refined-eco/KS-02-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-02-1920.png) | 896159 | 6968f7d6d4386e93c0e5f9220b821b57a528008ec96dc922934621c49e03ef7e |
+| [frontend/test-results/refined-eco/KS-04-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-04-1920.png) | 867593 | 80038dbc53691c733526be9af9a32f4dc8188fa649bb4b5fb6824afa30971ba6 |
+| [frontend/test-results/refined-eco/KS-06-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-06-1920.png) | 971412 | 17cad9762eb773e74b8a9b774c78aba8c640f3c7016d825780105db081f70009 |
+| [frontend/test-results/refined-eco/KS-07-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-07-1920.png) | 894000 | 20666014e8d2b02e2b14cf34cfb3e9b7c570145b466fed53602ad2b28d696e34 |
+| [frontend/test-results/refined-eco/UM-01-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-01-390.png) | 174019 | 2326c87663648e14dc4905d7e1e6dfc2307d3e9c9ee7427647fe389a88c2d354 |
+| [frontend/test-results/refined-eco/UM-02-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-02-390.png) | 184345 | 00a6f506214095105f4cb65937cb25dfb7f4f2c1d9f318c65ef5244fc50a92ca |
+| [frontend/test-results/refined-eco/UM-05-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-05-390.png) | 122953 | f4efec35977b4d5feecd38624c148b6c72ba1ff53eb17de5a0a12c686e494ad8 |
+| [frontend/test-results/refined-eco/UM-06-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-06-390.png) | 137806 | 0d112970b889f14fe91882d87bb58dc23024cdea9a9ba2f49e71911668bb802a |
+| [frontend/test-results/refined-eco/UM-07-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-07-390.png) | 130624 | c4f45e34870070a7715f82491ebbedb5e8bcb555532d2d6e6b72e2e034152b58 |
+| [frontend/test-results/refined-eco/UM-08-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-08-390.png) | 125752 | ae2be00d707356929973b6bae4ea6b8f58a8c774b83df7930694d58ff29b9fe1 |
+| [frontend/test-results/refined-eco/UM-09-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-09-390.png) | 131547 | b13d5d3d79233cd76836432c98167ca982905b3d2fd84a1612de5b4dec061dff |
+| [frontend/test-results/refined-eco/UP-01-1024.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-1024.png) | 464665 | 52721fbb6a9918aa5cedca89e625b05b1438c4ea83d4da824ef20c7730d7796f |
+| [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-1440.png) | 605937 | 867b017e3bf68a961ba220ee5fa4e0b14e7f5e840aa98ca48cf4acf7863b9229 |
+| [frontend/test-results/refined-eco/UP-01-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-390.png) | 176044 | 1ec1c7caa9650f2205fa91a7aa5350e50655b82434651ddec6a5a22a8874ba07 |
+| [frontend/test-results/refined-eco/UP-error.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-error.png) | 713995 | 9964b54f39030677ba96222030007ca602db29570ebea5de6a1361029edbc8f7 |
+| [frontend/test-results/refined-eco/UP-no-results.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-no-results.png) | 715558 | 8710cbf61e90e361f10a06e285b25223a7ebdeb9f5a54cad73bc9bb396d73e03 |
 | [frontend/test-results/audit-native/native-offline.png](../../frontend/test-results/audit-native/native-offline.png) | 947477 | a0131f329010f52b13abe7a35f91f1405f6a1b28cbcfff60a996162c205e3150 |
 | [frontend/test-results/audit-native/native-admin-auth.png](../../frontend/test-results/audit-native/native-admin-auth.png) | 868410 | 66a9702c801327608cdf236876fc2ba7e6889279f087bb308c5a818d70d3d0e7 |
 | [frontend/test-results/audit-native/result.json](../../frontend/test-results/audit-native/result.json) | 282 | 38ce8a587ab52a6fecf0c70227f8d6911048616ce289ffcea8ec6b2b5fa21b18 |

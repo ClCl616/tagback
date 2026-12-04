@@ -253,3 +253,45 @@ test('system reader test reports a scan without issuing a transaction or tag wri
   await page.getByRole('button', { name: '이용 화면으로', exact: true }).click();
   await expect(page.getByRole('button', { name: /대여하기/ })).toBeVisible();
 });
+
+test('F07 system cards remain readable at narrow portrait and reference sizes', async ({
+  page,
+}) => {
+  await host(page);
+  await page.getByLabel('관리자 번호').fill('000');
+  await page.getByLabel('비밀번호', { exact: true }).fill('test-admin-password');
+  await page.getByRole('button', { name: '관리자 로그인', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '시스템 관리' })).toBeVisible();
+  for (const [width, height] of [
+    [1920, 1080],
+    [1366, 768],
+    [1280, 720],
+    [800, 1280],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByRole('button', { name: '인식 테스트', exact: true })).toBeVisible();
+    const headings = await page
+      .locator('.eco-system h2')
+      .evaluateAll((nodes) =>
+        nodes.map((e) => ({
+          height: e.getBoundingClientRect().height,
+          font: parseFloat(getComputedStyle(e).fontSize),
+        })),
+      );
+    expect(headings.every((h) => h.height < h.font * 2)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+    await page.screenshot({
+      path: `test-results/compliance-fixes/after/F07-system-${width}.png`,
+      fullPage: true,
+    });
+  }
+  await page.getByRole('button', { name: '인식 테스트', exact: true }).click();
+  await expect(page.getByText('태그를 리더기에 가까이 대주세요.')).toBeVisible();
+  await page.screenshot({
+    path: 'test-results/compliance-fixes/after/F07-reader-testing-800.png',
+    fullPage: true,
+  });
+  await page.getByRole('button', { name: '테스트 취소' }).click();
+});

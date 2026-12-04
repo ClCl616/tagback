@@ -32,6 +32,7 @@ import { parseItem } from '../shared/catalogHttp';
 import '../mobile/user-web.css';
 import './admin-web.css';
 import { EcoBrand } from '../shared/EcoBrand';
+import { useMediaQuery } from '../shared/useMediaQuery';
 
 export const itemLabels: Record<string, string> = {
   pending: '태그 등록 대기',
@@ -110,6 +111,7 @@ function Brand() {
   );
 }
 export default function AdminWeb() {
+  const profile = useMediaQuery('(max-width: 767px)') ? 'admin-mobile' : 'admin-pc';
   const location = useLocation(),
     nav = useNavigate();
   const authPage = /\/admin\/(login|recover)$/.test(location.pathname);
@@ -246,7 +248,7 @@ export default function AdminWeb() {
       : '/admin';
   if (authPage)
     return (
-      <div className="admin-web aw-auth user-web">
+      <div className="admin-web aw-auth user-web" data-tb-profile={profile}>
         <Brand />
         <div className="aw-auth-heading">
           <ShieldCheck />
@@ -261,7 +263,7 @@ export default function AdminWeb() {
     );
   if (!data)
     return (
-      <div className="admin-web aw-gate">
+      <div className="admin-web aw-gate" data-tb-profile={profile}>
         <Brand />
         <section className="aw-card">
           <ShieldCheck size={40} />
@@ -326,6 +328,10 @@ function Workspace({
   reload: (message?: string) => void;
   logout: () => Promise<void>;
 }) {
+  const mobileProfile = useMediaQuery('(max-width: 767px)');
+  const compactMenu = useMediaQuery('(max-width: 1023px)');
+  const menuRef = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const loc = useLocation(),
     nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -338,6 +344,10 @@ function Workspace({
     userView = section === 'users';
   const [menuOpen, setMenuOpen] = useState(false),
     [modal, setModal] = useState<{ type: 'new' | 'edit' | 'status' | 'delete'; item?: Item }>();
+  useEffect(() => {
+    if (menuOpen && compactMenu) menuRef.current?.querySelector<HTMLElement>('nav a')?.focus();
+    if (!compactMenu) setMenuOpen(false);
+  }, [menuOpen, compactMenu]);
   const [logoutError, setLogoutError] = useState<unknown>(),
     [loggingOut, setLoggingOut] = useState(false);
   const q = params.get('q') || '',
@@ -471,8 +481,27 @@ function Workspace({
   const page = Math.max(1, Math.min(pages, Number.isFinite(rawPage) ? Math.floor(rawPage) : 1));
   const selectedRecord = (userView ? data.users : data.rentals).find((r) => r.id === selected);
   return (
-    <div className="admin-web aw-shell" data-tb-profile="admin-pc">
-      <aside className={'aw-sidebar ' + (menuOpen ? 'is-open' : '')}>
+    <div
+      className="admin-web aw-shell"
+      data-tb-profile={mobileProfile ? 'admin-mobile' : 'admin-pc'}
+      onKeyDown={(e) => {
+        if (
+          e.key === 'Escape' &&
+          compactMenu &&
+          menuOpen &&
+          !document.querySelector('dialog[open]')
+        ) {
+          e.preventDefault();
+          setMenuOpen(false);
+          menuToggle.current?.focus();
+        }
+      }}
+    >
+      <aside
+        ref={menuRef}
+        id="admin-navigation"
+        className={'aw-sidebar ' + (menuOpen ? 'is-open' : '')}
+      >
         <Brand />
         <div className="aw-nav-caption">운영 관리</div>
         <nav aria-label="관리자 메뉴">
@@ -484,6 +513,12 @@ function Workspace({
                 to={id === 'overview' ? '/admin' : '/admin/' + id}
                 end
                 className={section === id ? 'active' : ''}
+                onClick={() => {
+                  if (compactMenu) {
+                    setMenuOpen(false);
+                    mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
+                  }
+                }}
               >
                 <Icon size={20} />
                 {label}
@@ -523,7 +558,9 @@ function Workspace({
         <div className="aw-mobile-bar">
           <Brand />
           <button
+            ref={menuToggle}
             aria-label="관리자 메뉴 열기"
+            aria-controls="admin-navigation"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
           >
@@ -1235,7 +1272,7 @@ function ItemDetail({
               ['태그 UID', item.tag || '태그 미등록'],
             ]}
           />
-          <ImageEditor item={item} saved={saved} />
+          <ImageEditor key={item.id} item={item} saved={saved} />
           <TagEditor item={item} saved={saved} />
           {tags ? (
             <p>태그 등록은 위에서 진행해 주세요.</p>

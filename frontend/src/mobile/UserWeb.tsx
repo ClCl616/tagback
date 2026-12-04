@@ -493,6 +493,8 @@ function CatalogPage() {
   const r = useResource(() => publicCatalogHttp(query), [query], true, true);
   const category = params.get('category') || '전체';
   const selected = params.get('item');
+  const availableOnly = params.get('available') === 'true';
+  const filtered = !!query || category !== '전체' || availableOnly;
   const categories = ['전체', ...new Set(r.data?.kinds.map((k) => k.category) || [])];
   const kinds = r.data?.items.filter(
     (i) =>
@@ -582,72 +584,88 @@ function CatalogPage() {
       </div>
       {!selected && <RefreshStatus resource={r} />}
       {kinds && !selected && <p className="uw-result-count">전체 {kinds.length}개 물품</p>}
-      {r.loading ? (
-        <Loading />
-      ) : r.error ? (
-        <Failure error={r.error} retry={r.reload} />
-      ) : !kinds?.length ? (
-        <State title={query || category !== '전체' ? '검색 결과가 없어요' : '등록된 물품이 없어요'}>
-          <p>
-            {query || category !== '전체'
-              ? '다른 검색어나 분류를 선택해 보세요.'
-              : '물품이 등록되면 여기에서 확인할 수 있어요.'}
-          </p>
-          {(query || category !== '전체') && (
-            <button className="secondary" onClick={() => setParams({})}>
-              검색 초기화
-            </button>
-          )}
-        </State>
-      ) : (
-        <div
-          className={`uw-master-detail uw-catalog-layout ${selectedKind ? 'has-selection' : ''}`}
-        >
-          <div
-            className="uw-products uw-individual-items"
-            hidden={!!selected}
-            data-scroll-region
-            tabIndex={0}
-            aria-label="물품 목록"
+      <div className="uw-catalog-results" hidden={!!selected}>
+        {r.loading ? (
+          <Loading />
+        ) : r.error ? (
+          <Failure error={r.error} retry={r.reload} />
+        ) : !kinds?.length ? (
+          <State
+            title={
+              query || category !== '전체'
+                ? '검색 결과가 없어요'
+                : availableOnly
+                  ? '대여 가능한 물품이 없어요'
+                  : '등록된 물품이 없어요'
+            }
           >
-            {kinds.map((k) => {
-              const available = k.status === 'available';
-              const next = new URLSearchParams(params);
-              next.set('item', k.id);
-              return (
-                <Link
-                  className={`uw-product ${selected === k.id ? 'selected' : ''}`}
-                  key={k.id}
-                  to={`/mobile/items?${next}`}
-                  state={{ catalogOverlay: true }}
-                >
-                  <div className="uw-product-art">
-                    <ItemPicture src={k.image} alt={k.name || k.label} />
-                  </div>
-                  <h2>{k.name}</h2>
-                  <Pill tone={available ? 'green' : 'gray'}>{itemState[k.status]}</Pill>
-                  <span className="eco-item-location">
-                    <MapPin size={15} />
-                    {r.data?.stations[0]?.name}
-                  </span>
-                  <span className="uw-product-detail">
-                    상세 보기 <ChevronRight size={16} />
-                  </span>
-                </Link>
-              );
-            })}
+            <p>
+              {query || category !== '전체'
+                ? '다른 검색어나 분류를 선택해 보세요.'
+                : availableOnly
+                  ? '필터를 해제하면 전체 물품을 확인할 수 있어요.'
+                  : '물품이 등록되면 여기에서 확인할 수 있어요.'}
+            </p>
+            {filtered && (
+              <button className="secondary" onClick={() => setParams({})}>
+                {availableOnly && !query && category === '전체' ? '필터 해제' : '검색 초기화'}
+              </button>
+            )}
+          </State>
+        ) : (
+          <div
+            className={`uw-master-detail uw-catalog-layout ${selectedKind ? 'has-selection' : ''}`}
+          >
+            <div
+              className="uw-products uw-individual-items"
+              hidden={!!selected}
+              data-scroll-region
+              tabIndex={0}
+              aria-label="물품 목록"
+            >
+              {kinds.map((k) => {
+                const available = k.status === 'available';
+                const next = new URLSearchParams(params);
+                next.set('item', k.id);
+                return (
+                  <Link
+                    className={`uw-product ${selected === k.id ? 'selected' : ''}`}
+                    key={k.id}
+                    to={`/mobile/items?${next}`}
+                    state={{ catalogOverlay: true }}
+                  >
+                    <div className="uw-product-art">
+                      <ItemPicture src={k.image} alt={k.name || k.label} />
+                    </div>
+                    <h2>{k.name}</h2>
+                    <Pill tone={available ? 'green' : 'gray'}>{itemState[k.status]}</Pill>
+                    <span className="eco-item-location">
+                      <MapPin size={15} />
+                      {r.data?.stations[0]?.name}
+                    </span>
+                    <span className="uw-product-detail">
+                      상세 보기 <ChevronRight size={16} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-          {selected && (
-            <CatalogDetails close={closeDetails}>
-              <RefreshStatus resource={r} />
-              {selectedKind ? (
-                <ItemDetails kindId={selected} catalog={r.data!} />
-              ) : (
-                <State title="물품을 찾을 수 없어요" />
-              )}
-            </CatalogDetails>
+        )}
+      </div>
+      {selected && (
+        <CatalogDetails close={closeDetails}>
+          <RefreshStatus resource={r} />
+          {r.loading ? (
+            <Loading />
+          ) : r.error ? (
+            <Failure error={r.error} retry={r.reload} />
+          ) : selectedKind ? (
+            <ItemDetails kindId={selected} catalog={r.data!} />
+          ) : (
+            <State title="물품을 찾을 수 없어요" />
           )}
-        </div>
+        </CatalogDetails>
       )}
     </>
   );

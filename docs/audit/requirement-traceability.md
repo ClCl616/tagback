@@ -1,5 +1,8 @@
 # 요구사항 추적표
 
+> **수정 후 추적 (2026-12-04):** [F01~F09 수정·검증](implementation-compliance-fixes.md) 완료(FIXED). 이 문서의 원문 요구사항 판정·상태 커버리지·해시는 최초 감사 시점 기록이다. FIXED는 연결된 결함 조건의 해결이며, 관련 화면 전체 요구를 일괄 PASS로 바꾸지 않는다. 실제 API/실물/접근성 잔여 B01~B06은 유지한다.
+
+
 감사 기준·판정·결함 상세는 [본 보고서](implementation-compliance-audit.md). 2026-12-04, 구현 커밋 43aa21c.
 
 60개 화면의 구성/동작과 공통 검수 문구를 모두 옮겨 추적한다. 설계 단위는 라우트 수가 아니다. PARTIAL은 구현 또는 fixture 검증은 있으나 원문 전체의 실제 데이터·권한·키보드·터치 검증이 완료되지 않았음을 뜻한다. FAIL은 연결된 결함에 한정하며 나머지 동작까지 실패했다는 뜻이 아니다. BLOCKED는 검증 근거 부족이다. 하단 PASS는 명시한 assertion·환경에만 적용한다.
@@ -13,7 +16,7 @@
 | UP-01.F | 로고/제목/검색/카테고리/대여 가능 필터/전체 수량/4열 카드. 이미지·물품명·가용수량·위치·상세 보기. 모바일 이용 안내 한 곳. 로그인/개인 메뉴 금지. | FAIL | F02 (필터 빈 문구), UM은 F01. T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UP-01.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 개별 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/refined-eco/UP-01-1440.png).
+시안: 개별 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-1440.png).
 
 ### UP-02 — PC 물품 상세
 
@@ -22,7 +25,7 @@
 | UP-02.F | 목록 복귀, 실제 사진, 물품명·위치·카테고리·가용/전체 수량, 기존 설명 및 이용 조건. 거래 버튼 금지. | FAIL | F03 (빈 상세 복귀). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UP-02.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/refined-eco/UP-01-1440.png).
+시안: 명세 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-1440.png).
 
 ### UP-03 — 모바일 이용 안내
 
@@ -31,7 +34,7 @@
 | UP-03.F | 안내 버튼을 누르면 실제 모바일 접속 주소 안내. QR은 주소 및 지원 검증 후 적용. 닫기 제공. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UP-03.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/refined-eco/UP-01-1440.png).
+시안: 명세 (`UP-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UP-01-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UP-01-1440.png).
 
 ### UM-01 — 모바일 물품 조회
 
@@ -40,7 +43,7 @@
 | UM-01.F | 헤더 로고, 제목, 이용 코드 보기, 검색, 가로 칩, 가용 필터, 2열 카드, 하단 4탭. 시안의 알림 제거. QR 아이콘 대신 코드/티켓 아이콘. 비로그인 상태의 코드 접근은 카카오 인증으로 연결. | FAIL | F02 (필터 빈 문구), UM은 F01. T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-01.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 개별 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-01-390.png](../../frontend/test-results/refined-eco/UM-01-390.png).
+시안: 개별 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-01-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-01-390.png).
 
 ### UM-02 — 모바일 물품 상세
 
@@ -49,7 +52,7 @@
 | UM-02.F | 뒤로, 원본 사진, 물품명·위치·수량·상태·기존 설명, 통합 이용 코드 접근. 물품별 코드 생성 금지. 키오스크에서 대여 안내. | FAIL | F03 (빈 상세 복귀). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-02.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-02-390.png](../../frontend/test-results/refined-eco/UM-02-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-02-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-02-390.png).
 
 ### UM-03 — 카카오 로그인
 
@@ -76,7 +79,7 @@
 | UM-05.F | 현재 서버 발급 코드 강조, 복사 버튼, 키오스크 입력 안내, 코드 갱신 기존 정책. 로딩/실패/만료 상태. 예시 숫자 하드코딩 금지. | FAIL | F01 (모바일 가로 회전). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-05.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-05-390.png](../../frontend/test-results/refined-eco/UM-05-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-05-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-05-390.png).
 
 ### UM-06 — 내 대여 현황
 
@@ -85,7 +88,7 @@
 | UM-06.F | 대여 중/연체 구분, 실제 사진·명칭·반납 기한·상태, 상세 진입. 빈 상태에 물품 조회 링크. | FAIL | F01 (모바일 가로 회전). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-06.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-06-390.png](../../frontend/test-results/refined-eco/UM-06-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-06-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-06-390.png).
 
 ### UM-07 — 대여 상세
 
@@ -94,7 +97,7 @@
 | UM-07.F | 물품·대여일·반납 기한·상태·위치. 반납은 키오스크 안내, 직접 반납 버튼 금지. | FAIL | F01 (모바일 가로 회전). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-07.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-07-390.png](../../frontend/test-results/refined-eco/UM-07-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-07-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-07-390.png).
 
 ### UM-08 — 이용 이력
 
@@ -103,7 +106,7 @@
 | UM-08.F | 기존 검색/기간 필터, 대여·반납 기록, 시간·상태·물품. 빈 결과와 오류 분리. | FAIL | F01 (모바일 가로 회전). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-08.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-08-390.png](../../frontend/test-results/refined-eco/UM-08-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-08-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-08-390.png).
 
 ### UM-09 — 내 정보
 
@@ -112,7 +115,7 @@
 | UM-09.F | 기존 계정 정보, 로그아웃. 지원되지 않는 개인정보 수정 기능 금지. | FAIL | F01 (모바일 가로 회전). T02: user-web/auth/refined-eco; T07. B01/B02/B05: 실제 공급자·API·휴대폰 및 모든 접근성 조합 미검증 |
 | UM-09.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-09-390.png](../../frontend/test-results/refined-eco/UM-09-390.png).
+시안: 명세 (`UM-01.png`). 소스: [frontend/src/mobile/UserWeb.tsx](../../frontend/src/mobile/UserWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/UM-09-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/UM-09-390.png).
 
 ### AD-01-PC — 관리자 로그인 PC
 
@@ -139,7 +142,7 @@
 | AD-02-PC.F | 실제 지원 지표만, 전체 물품·가용·대여 중·점검/수리, 최근 내역, 상태 분포. PC 테이블, 모바일 요약과 리스트. 미지원 알림/통계/설정 제거. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-02-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 개별 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-02-1440.png](../../frontend/test-results/refined-eco/AD-02-1440.png).
+시안: 개별 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-02-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-02-1440.png).
 
 ### AD-02-M — 대시보드 M
 
@@ -148,7 +151,7 @@
 | AD-02-M.F | 실제 지원 지표만, 전체 물품·가용·대여 중·점검/수리, 최근 내역, 상태 분포. PC 테이블, 모바일 요약과 리스트. 미지원 알림/통계/설정 제거. | PARTIAL | 공통 F06/F08 (모바일 메뉴·토큰). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-02-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-02-390.png](../../frontend/test-results/refined-eco/AD-02-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-02-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-02-390.png).
 
 ### AD-03-PC — 물품 관리 PC
 
@@ -157,7 +160,7 @@
 | AD-03-PC.F | 검색·카테고리·상태 필터, 등록 버튼, 사진·물품명·위치·재고·상태·수정/상세. PC 테이블/모바일 리스트. 삭제 확인. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-03-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 부분 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-03-1440.png](../../frontend/test-results/refined-eco/AD-03-1440.png).
+시안: 부분 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-03-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-03-1440.png).
 
 ### AD-03-M — 물품 관리 M
 
@@ -166,7 +169,7 @@
 | AD-03-M.F | 검색·카테고리·상태 필터, 등록 버튼, 사진·물품명·위치·재고·상태·수정/상세. PC 테이블/모바일 리스트. 삭제 확인. | PARTIAL | 공통 F06/F08 (모바일 메뉴·토큰). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-03-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-03-390.png](../../frontend/test-results/refined-eco/AD-03-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-03-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-03-390.png).
 
 ### AD-04-PC — 물품 등록 PC
 
@@ -175,7 +178,7 @@
 | AD-04-PC.F | 실제 필수 필드 및 검증, 사진 등록/미리보기, 취소·저장. 기존 API 계약 유지. | FAIL | F04 (사진 선택/미리보기). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-04-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-04-1440.png](../../frontend/test-results/refined-eco/AD-04-1440.png).
+시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-04-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-04-1440.png).
 
 ### AD-04-M — 물품 등록 M
 
@@ -184,7 +187,7 @@
 | AD-04-M.F | 실제 필수 필드 및 검증, 사진 등록/미리보기, 취소·저장. 기존 API 계약 유지. | FAIL | F04 (사진 선택/미리보기). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-04-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-04-390.png](../../frontend/test-results/refined-eco/AD-04-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-04-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-04-390.png).
 
 ### AD-05-PC — 물품 수정 PC
 
@@ -229,7 +232,7 @@
 | AD-07-PC.F | 실제 대여 내역, 사용자·물품·기한·상태, 기존 지원 필터 및 상세. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-07-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-07-1440.png](../../frontend/test-results/refined-eco/AD-07-1440.png).
+시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-07-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-07-1440.png).
 
 ### AD-07-M — 대여 관리 M
 
@@ -238,7 +241,7 @@
 | AD-07-M.F | 실제 대여 내역, 사용자·물품·기한·상태, 기존 지원 필터 및 상세. | PARTIAL | 공통 F06/F08 (모바일 메뉴·토큰). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-07-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-07-390.png](../../frontend/test-results/refined-eco/AD-07-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-07-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-07-390.png).
 
 ### AD-08-PC — 이용 이력 PC
 
@@ -247,7 +250,7 @@
 | AD-08-PC.F | 전체 대여·반납 기록, 날짜·물품·회원·결과. 기존 검색 및 필터 지원 확인. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-08-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-08-1440.png](../../frontend/test-results/refined-eco/AD-08-1440.png).
+시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-08-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-08-1440.png).
 
 ### AD-08-M — 이용 이력 M
 
@@ -256,7 +259,7 @@
 | AD-08-M.F | 전체 대여·반납 기록, 날짜·물품·회원·결과. 기존 검색 및 필터 지원 확인. | PARTIAL | 공통 F06/F08 (모바일 메뉴·토큰). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-08-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-08-390.png](../../frontend/test-results/refined-eco/AD-08-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-08-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-08-390.png).
 
 ### AD-09-PC — 연체 관리 PC
 
@@ -283,7 +286,7 @@
 | AD-10-PC.F | 회원 검색 및 리스트/테이블, 상세 접근. 수동 등록은 미확인. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-10-PC.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-10-1440.png](../../frontend/test-results/refined-eco/AD-10-1440.png).
+시안: 명세 (`AD-02-PC-table-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-10-1440.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-10-1440.png).
 
 ### AD-10-M — 회원 관리 M
 
@@ -292,7 +295,7 @@
 | AD-10-M.F | 회원 검색 및 리스트/테이블, 상세 접근. 수동 등록은 미확인. | PARTIAL | 공통 F06/F08 (모바일 메뉴·토큰). T02: admin-web/admin-records/admin-search/refined-eco; T07. B02/B05: 실제 API 종단 및 모든 폼 오류·접근성 조합 미검증 |
 | AD-10-M.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-10-390.png](../../frontend/test-results/refined-eco/AD-10-390.png).
+시안: 통합 (`AD-mobile-flow.png; AD-mobile-flow-variant.png`). 소스: [frontend/src/admin/AdminWeb.tsx](../../frontend/src/admin/AdminWeb.tsx). 렌더 근거: [frontend/test-results/refined-eco/AD-10-390.png](../../frontend/test-results/compliance-fixes/before/refined-eco/AD-10-390.png).
 
 ### AD-11-PC — 회원 상세 PC
 
@@ -337,7 +340,7 @@
 | KS-01.F | 전체 화면 두 대형 카드, 제공 일러스트, 장애시 실제 원인 안내 및 불가 작업 비활성화. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T03: kiosk-redesign/return-exceptions/reader; T04: installed/refined-eco. B03/B04: 실물 NFC·실거래 및 현재 설치 패키지 미검증 |
 | KS-01.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 개별 (`KS-01.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-01-1920.png](../../frontend/test-results/refined-eco/KS-01-1920.png).
+시안: 개별 (`KS-01.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-01-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-01-1920.png).
 
 ### KS-02 — 이용 코드 입력
 
@@ -346,7 +349,7 @@
 | KS-02.F | 숫자 키패드, 현재 코드 길이 검증, 삭제/제출/취소. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T03: kiosk-redesign/return-exceptions/reader; T04: installed/refined-eco. B03/B04: 실물 NFC·실거래 및 현재 설치 패키지 미검증 |
 | KS-02.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-02-1920.png](../../frontend/test-results/refined-eco/KS-02-1920.png).
+시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-02-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-02-1920.png).
 
 ### KS-03 — 이용 코드 인증
 
@@ -364,7 +367,7 @@
 | KS-04.F | 리더기에 태그 접근 안내, 인식 대기·실패·재시도·취소. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T03: kiosk-redesign/return-exceptions/reader; T04: installed/refined-eco. B03/B04: 실물 NFC·실거래 및 현재 설치 패키지 미검증 |
 | KS-04.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-04-1920.png](../../frontend/test-results/refined-eco/KS-04-1920.png).
+시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-04-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-04-1920.png).
 
 ### KS-05 — 대여 물품 확인
 
@@ -382,7 +385,7 @@
 | KS-06.F | 확인 화면의 확정 버튼, 처리 중 잠금, 서버 저장 성공 전 완료 금지. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T03: kiosk-redesign/return-exceptions/reader; T04: installed/refined-eco. B03/B04: 실물 NFC·실거래 및 현재 설치 패키지 미검증 |
 | KS-06.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-06-1920.png](../../frontend/test-results/refined-eco/KS-06-1920.png).
+시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-06-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-06-1920.png).
 
 ### KS-07 — 대여 완료
 
@@ -391,7 +394,7 @@
 | KS-07.F | 저장 성공 후 완료 및 처음으로, 세션/민감정보 초기화. | PARTIAL | 없음; 미검증 잔여는 PASS 아님. T03: kiosk-redesign/return-exceptions/reader; T04: installed/refined-eco. B03/B04: 실물 NFC·실거래 및 현재 설치 패키지 미검증 |
 | KS-07.V | 해당 해상도에서 잘림 없음, 키보드/터치 접근, 실제 데이터 및 기존 권한 확인. | PARTIAL | 기본 해상도 및 fixture/코드 확인 범위는 증거·상태표 참조. 전체 상태별 직접 수동 비교·실기기 권한 검증은 B05/B06 |
 
-시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-07-1920.png](../../frontend/test-results/refined-eco/KS-07-1920.png).
+시안: 통합 (`KS-rent-flow.png`). 소스: [frontend/src/kiosk/KioskApp.tsx](../../frontend/src/kiosk/KioskApp.tsx). 렌더 근거: [frontend/test-results/refined-eco/KS-07-1920.png](../../frontend/test-results/compliance-fixes/before/refined-eco/KS-07-1920.png).
 
 ### KS-08 — 반납 NFC 인식
 

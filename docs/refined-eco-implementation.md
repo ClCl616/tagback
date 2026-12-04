@@ -1,5 +1,10 @@
 # Refined Eco v1.3 구현 및 검증 기록
 
+## 2026-12-04 — 후속 Compliance 수정
+
+최초 감사 커밋230ed73 이후 F01~F09를 수정·재검증했다. 최신 상태와 변경 파일·증거는 [수정 보고서](audit/implementation-compliance-fixes.md)를 따른다. 아래 최초 구현 결과와 별도로 관리하며, 원격 배포·설치본 교체·실물 NFC 검증은 수행하지 않았다.
+
+
 ## 기준과 변경 전 매핑 — 2026-12-03
 
 활성 폴더 `C:/Projects/tagback`, 기준 `develop` / `0d9f310`. origin/develop fetch 후 동일 HEAD 확인. 작업 브랜치 `codex/refined-eco-v1.3`. 기존 미추적 `docs/design/`은 사용자 제공 원본으로 보존한다. 최신 사용자 요청에 따라 Forest Gallery의 시각 규격은 [Refined Eco 패키지](design/tagback-refined-eco-v1.3/README.md)로 대체하며 인증·거래·권한 계약은 유지한다.
