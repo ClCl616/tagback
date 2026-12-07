@@ -52,3 +52,24 @@
 **서버 적용 완료 / 실환경 전체 인수는 PARTIAL 유지.** 실제 카카오 완료·회원가입·코드, 관리자 CRUD/업로드, 실물 NFC/태그/대여·반납, Windows 최신 설치 패키지·자동 실행, 실휴대폰 검증은 [수동 검수표](manual-acceptance-checklist.md)대로 남아 있다. 특히 C02 Windows 호스트의 새 권한 제한은 서버 배포만으로 설치 앱 바이너리에 반영되지 않으므로 최신 패키지를 별도로 적용·검증해야 한다. 서버 KIOSK 제한은 이번 새 API에 포함됐다.
 
 작업 중 구현 코드 변경 없음. 사용자 미추적 `docs/design/` 보존. 이 기록은 로컬 문서 커밋으로 보존하며 원격 Git 병합과 운영 서버 이미지 적용은 구분한다.
+
+
+## 후속 — 현재 PC Windows 키오스크 교체
+
+사용자의 “키오스크 앱도 교체” 승인으로 현재 PC 사용자 `clcl616`의 설치본0.1.5를0.1.6으로 교체했다. 원격 chi-server의 해당 사용자 경로에는 설치본/실행 프로세스가 없었고, 현재 PC에 운영 서버 연결 설정을 가진 설치본이 존재해 이를 대상으로 했다.
+
+- 실행 경로: `C:/Users/clcl616/AppData/Local/TagBackKiosk/app-0.1.6/TagBackKiosk.exe`. 버전 독립 실행기로 다시 시작해 실행 중으로 남겼다.
+- 기존 프로필: `C:/Users/clcl616/AppData/Roaming/TagBackKiosk`. 설치 전 앱 종료 상태 및 `pending-operation.bin` 없음 확인.
+- 백업: `C:/Users/clcl616/AppData/Local/TagBackUpgradeBackups/20261207-75eb7e7/`에 installation/profile 전체 보관. 기존 설정·키가 포함되므로 공개 공유하지 않는다.
+- 설치 파일: `kiosk/windows/out/make/squirrel.windows/x64/TagBackKiosk-0.1.6-trial-Setup.exe`, SHA-256 `7F45BEFC10CF3EAF31D43C368046D7AE7F505DEACB70FA178A8D050681D549C5`. 설치 `--silent` exit0. 현재 unsigned trial 구성 유지.
+- manifest: hostProtocolVersion2, uiBuildHash `a03fe230a639aa63cf6246b24f88b4ec7f08f94575ed290668c54130da469c85`, Java21.0.12.1. 실제 설치 asar의 모든 `src` 파일이 검증 소스와 동일함을 비교했다.
+- 실제 기본 프로필 실행: 앱 버전0.1.6/packaged=true, 운영 서버 health200, readerStatus=connected. 시작 화면 및 로고5회 관리자 인증 화면 렌더·열람 확인.
+- `host-config.json`, `reader-secret.bin`은 전후 SHA-256 동일. 자동 실행 false를 유지했고 설정·비밀번호·키를 재발급하지 않았다. 업무 거래/태그 등록 없음.
+
+패키지 빌드 성공, Windows 단위22 PASS, packaged smoke PASS, upgrade/recovery smoke PASS. smoke는 격리 프로필 및 fixture HTTPS로 TLS 신뢰/설정 권한/암호화/응답 유실/재시작·동일 요청 복구/만료 후 관리자 수동 확인을 검증했다. 처음 실패한 smoke는 이전 `TagBack · 관리자 인증` 문구와 공통 비밀번호·상시 태그 버튼을 찾는 낡은 테스트였다. `scripts/smoke.cjs`, `scripts/upgrade-smoke.cjs`의 선택자/개인 관리자 번호 fixture만 현재 계약으로 보정했다. 런타임 코드는 변경하지 않았으며 scripts는 설치 패키지 제외 대상이다.
+
+증거: 로컬 Git 제외 `frontend/test-results/production-deploy-20261207/`의 `kiosk-*.log`, `kiosk-installed-result.json`, `kiosk-installed-start.png`, `kiosk-installed-admin.png`. 실제 화면에 내부 세로 스크롤이 보이므로 이번 시작 확인을 모든 해상도의 시각 검수 PASS로 확장하지 않는다.
+
+이전 절의 “설치 앱 미교체”는 서버 적용 당시 상태이며 이 후속 작업으로 교체 완료됐다. **실물 리더기 연결은 확인했지만 실제 태그 읽기/등록/대여·반납, Windows 재부팅 자동 실행은 미검증**이다. B04는 설치·실행까지 진전됐으나 전체 인수 PARTIAL을 유지한다.
+
+문제 발생 시 새 미확인 거래가 없는지 확인한 후 담당자가 같은 Windows 사용자에서 백업 설치본과 현재 프로필 상태를 대조해 복구한다. 새 거래 기록을 오래된 프로필로 덮어쓰거나 DPAPI 키를 다른 계정으로 이동하지 않는다. Git 원격 push/병합 없음, 미추적 docs/design/ 보존.
