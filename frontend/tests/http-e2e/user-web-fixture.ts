@@ -1,5 +1,7 @@
 import { type Page } from '@playwright/test';
-export async function fixture(page: Page) {
+export async function fixture(page: Page, autoGuide = false) {
+  if (!autoGuide)
+    await page.addInitScript(() => sessionStorage.setItem('tagback.mobileGuide.seen', '1'));
   const state = {
     signedIn: true,
     userId: '12',

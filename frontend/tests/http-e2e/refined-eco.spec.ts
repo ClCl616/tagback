@@ -25,7 +25,7 @@ test('PC is public-only even after window resize and direct private navigation',
   expect(privateRequests).toEqual([]);
   expect(state.codes).toBe(0);
   await page.getByRole('button', { name: '모바일 이용 안내' }).click();
-  await expect(page.getByRole('dialog')).toContainText('/mobile');
+  await expect(page.getByRole('dialog')).toContainText('https://m.tagback.chiro1.cloud');
 });
 
 test('admin reference sizes and forms render without horizontal overflow', async ({ page }) => {

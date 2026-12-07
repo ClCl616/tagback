@@ -9,6 +9,7 @@ import './kiosk/installed.css';
 requireInstalledHost();
 document.documentElement.classList.add('kiosk-installed');
 import './refined-eco.css';
+import './kiosk/viewport.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

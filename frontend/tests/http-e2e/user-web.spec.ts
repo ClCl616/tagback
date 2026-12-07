@@ -45,7 +45,7 @@ test('code response cannot leak across account changes and failure offers an exp
   await expect(page.locator('.code-number')).toHaveText('679041');
 });
 
-test('guest login returns to the requested code screen and polling preserves typed input', async ({
+test('guest login lands on catalog and code stays available through navigation', async ({
   page,
 }) => {
   const state = await fixture(page);
@@ -53,7 +53,11 @@ test('guest login returns to the requested code screen and polling preserves typ
   await page.goto('/mobile/code');
   await expect(page).toHaveURL(/login\?next=/);
   await page.getByRole('button', { name: '카카오 로그인', exact: true }).click();
-  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page).toHaveURL(/\/mobile\/items$/);
+  await page
+    .getByRole('navigation', { name: '모바일 메뉴' })
+    .getByRole('link', { name: '이용 코드', exact: true })
+    .click();
   await expect(page.locator('.code-number')).toHaveText('482193');
   expect(state.codes).toBe(1);
 });

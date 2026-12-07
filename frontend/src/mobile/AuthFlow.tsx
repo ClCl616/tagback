@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { canonicalLoginUrl } from './devicePolicy';
 import { authApi } from '../shared/auth';
 import { COOKIE_SESSION } from '../shared/authMode';
 import { ErrorBox, Loading } from '../shared/ui';
@@ -10,7 +11,7 @@ export function safeNext(value: string | null): string {
       value,
     )
     ? value
-    : '/mobile';
+    : '/mobile/items';
 }
 export default function AuthFlow({
   mode,
@@ -25,7 +26,7 @@ export default function AuthFlow({
 }) {
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const next = '/mobile/items';
   const [name, setName] = useState('');
   const [occupation, setOccupation] = useState('');
   const [profile, setProfile] = useState(false);
@@ -64,6 +65,11 @@ export default function AuthFlow({
     };
   }, [mode]);
   async function start(switchAccount = false) {
+    const canonical = canonicalLoginUrl();
+    if (canonical) {
+      window.location.assign(canonical);
+      return;
+    }
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
@@ -84,11 +90,11 @@ export default function AuthFlow({
     setBusy(true);
     setError(undefined);
     try {
-      const result = await authApi.complete(name.trim(), occupation);
-      completedNext.current = safeNext(result.next);
+      await authApi.complete(name.trim(), occupation);
+      completedNext.current = '/mobile/items';
       setUncertain(false);
       onLogin(COOKIE_SESSION);
-      nav(safeNext(result.next), { replace: true });
+      nav('/mobile/items', { replace: true });
     } catch (e) {
       setError(e);
       setUncertain(true);

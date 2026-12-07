@@ -1,9 +1,10 @@
+import { fitsViewport } from './viewport-check';
 import { test, expect, type Page } from '@playwright/test';
 
-async function host(page: Page, lose = false) {
+async function host(page: Page, lose = false, many = false) {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.addInitScript(
-    ({ lose }) => {
+    ({ lose, many }) => {
       let listener: ((read: any) => void) | undefined,
         lost = false,
         connected = false;
@@ -86,20 +87,35 @@ async function host(page: Page, lose = false) {
                   data = { itemTypes: [{ itemTypeId: '1', itemTypeName: '우산' }] };
                 else if (path === '/api/v1/items/1') data = items[0];
                 else if (path === '/api/items/1/tag')
-                  data = { tag: connected ? { itemId: 1, uid: 'AABBCCDD', status: 'ACTIVE' } : null };
+                  data = {
+                    tag: connected ? { itemId: 1, uid: 'AABBCCDD', status: 'ACTIVE' } : null,
+                  };
                 else {
                   const key = path.endsWith('/users')
                     ? 'users'
                     : path.endsWith('/rentals')
                       ? 'rentals'
                       : 'items';
-                  const rows = key === 'items' ? items : [];
+                  const all = many
+                    ? Array.from({ length: 20 }, (_, i) => ({
+                        ...items[0],
+                        itemId: String(i + 1),
+                        itemName: `시험 물품 ${i + 1} `.padEnd(100, '가'),
+                      }))
+                    : items;
+                  const query = new URLSearchParams(c.path.split('?')[1]);
+                  const rows =
+                    key === 'items'
+                      ? all.filter((r) => r.itemName.includes(query.get('keyword') || ''))
+                      : [];
+                  const page = Number(query.get('page') || 0),
+                    size = Number(query.get('size') || 100);
                   data = {
-                    [key]: rows,
-                    page: 0,
-                    size: 100,
+                    [key]: rows.slice(page * size, (page + 1) * size),
+                    page,
+                    size,
                     totalElements: rows.length,
-                    totalPages: rows.length ? 1 : 0,
+                    totalPages: Math.ceil(rows.length / size),
                   };
                 }
                 break;
@@ -121,7 +137,7 @@ async function host(page: Page, lose = false) {
         },
       });
     },
-    { lose },
+    { lose, many },
   );
   await page.goto('/kiosk-app.html');
   for (let i = 0; i < 5; i++) await page.locator('.kiosk-brand-button').click();
@@ -140,10 +156,11 @@ test('C02 all kiosk administrator design states expose only device and tag tools
   page,
 }) => {
   const shot = async (id: string) => {
+    await fitsViewport(page, id);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
     );
-    await page.screenshot({ path: `test-results/stabilization/after/${id}.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/uat-round-01/after/${id}.png`, fullPage: true });
   };
   await host(page, true);
   const widths = await page
@@ -357,3 +374,51 @@ test('F07 system cards remain readable at narrow portrait and reference sizes', 
   });
   await page.getByRole('button', { name: '테스트 취소' }).click();
 });
+
+for (const size of [
+  { width: 1920, height: 1080 },
+  { width: 1366, height: 768 },
+  { width: 1280, height: 720 },
+  { width: 800, height: 1280 },
+]) {
+  test(`UAT admin 20 items and dialogs fit ${size.width}x${size.height}`, async ({ page }) => {
+    const count = size.height < 900 ? 2 : 4,
+      pages = 20 / count;
+    await host(page, true, true);
+    await page.setViewportSize(size);
+    await fitsViewport(page, 'admin authentication');
+    await page.getByLabel('관리자 번호').fill('000');
+    await page.getByLabel('비밀번호', { exact: true }).fill('test-admin-password');
+    await page.getByRole('button', { name: '관리자 로그인', exact: true }).click();
+    await expect(page.getByRole('heading', { name: '시스템 관리', exact: true })).toBeVisible();
+    await fitsViewport(page, 'system');
+    await page.getByRole('button', { name: '인식 테스트', exact: true }).click();
+    await page.evaluate(() => (window as any).adminScan());
+    await fitsViewport(page, 'reader result');
+    await page.getByRole('link', { name: '태그 등록', exact: true }).click();
+    await expect(page.locator('.ka-tag-list > button')).toHaveCount(count);
+    await fitsViewport(page, '20 items page 1');
+    for (let i = 1; i < pages; i++) {
+      await page.getByRole('button', { name: '다음', exact: true }).click();
+      await expect(page.locator('.aw-pagination')).toContainText(`${i + 1} / ${pages}`);
+      await expect(page.locator('.ka-tag-list > button')).toHaveCount(count);
+      await fitsViewport(page, 'page ' + (i + 1));
+    }
+    await expect(page.getByRole('button', { name: '다음', exact: true })).toBeDisabled();
+    await page.getByLabel('물품 검색', { exact: true }).fill('시험 물품 1');
+    await expect(page.locator('.aw-pagination')).toContainText(`1 / ${Math.ceil(11 / count)}`);
+    await page.locator('.ka-tag-list > button').first().click();
+    await expect(page.getByRole('button', { name: 'NFC 태그 등록', exact: true })).toBeVisible();
+    await fitsViewport(page, 'detail');
+    await page.screenshot({ path: `test-results/uat-round-01/after/KA-many-${size.width}.png` });
+    await page.getByRole('button', { name: 'NFC 태그 등록', exact: true }).click();
+    await fitsViewport(page, 'tag waiting');
+    await page.evaluate(() => (window as any).adminScan());
+    await page.getByRole('button', { name: '태그 연결 확정', exact: true }).click();
+    await expect(
+      page.getByText('결과가 확인될 때까지 다른 작업을 진행할 수 없습니다.'),
+    ).toBeVisible();
+    await fitsViewport(page, 'unknown response and reauthentication');
+    await page.screenshot({ path: `test-results/uat-round-01/after/KA-pending-${size.width}.png` });
+  });
+}

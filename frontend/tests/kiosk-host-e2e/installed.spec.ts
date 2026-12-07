@@ -1,3 +1,4 @@
+import { fitsViewport } from './viewport-check';
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -127,6 +128,7 @@ test('bundled host response loss replays the same operation and never uses brows
 });
 
 for (const viewport of [
+  { width: 800, height: 1280 },
   { width: 1280, height: 720 },
   { width: 1366, height: 768 },
   { width: 1920, height: 1080 },
@@ -136,6 +138,7 @@ for (const viewport of [
     await installHost(page, 'windows');
     await page.goto('/kiosk-app.html');
     const fits = async (stage: string) => {
+      await fitsViewport(page, stage);
       await expect
         .poll(
           () => page.locator('.kiosk-main').evaluate((el) => el.scrollHeight - el.clientHeight),
@@ -147,8 +150,17 @@ for (const viewport of [
       ).toBeLessThanOrEqual(1);
       const footer = await page.locator('.kiosk-footer').boundingBox();
       expect(footer!.y + footer!.height).toBeLessThanOrEqual(viewport.height + 1);
-      const buttons = await page.locator('.kiosk-footer button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().bottom));
-      expect(buttons.every(bottom=>bottom<=viewport.height+1), `${stage}: footer controls`).toBe(true);
+      const buttons = await page
+        .locator('.kiosk-footer button')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((n) => n.getClientRects().length)
+            .map((n) => n.getBoundingClientRect().bottom),
+        );
+      expect(
+        buttons.every((bottom) => bottom <= viewport.height + 1),
+        `${stage}: footer controls`,
+      ).toBe(true);
     };
     await fits('start');
     await page.screenshot({ path: `test-results/kiosk-home-${viewport.width}.png` });

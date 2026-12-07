@@ -273,3 +273,7 @@ Git/배포: fetch·push·PR·병합·배포 없음. 기존 사용자 변경이 �
 ## 운영 배포 2026-11-27
 
 PR #35를 develop `351e859`로 병합하고 서버 PC의 API/web을 `approved-cd4ae1d`로 배포했다. V22/V23 성공, 기존 DB 컨테이너·회원2명·미반납0건 보존. 사용자/로그인/관리자/키오스크 HTTPS200·pageerror0, health/catalog200, 미인증 관리자401, 개발 API404. 제공된 비밀 설정으로 카카오 OAuth 시작200 및 accounts.kakao.com 로그인 화면 연결을 확인했다. 실제 계정 로그인 완료와 실물 NFC는 미검증이다. 운영 화면 검수에서 제목의 그리드 적용 범위를 수정했다. 배포 백업/기록은 서버 `C:/Services/tagback/deploy/approved-ui-20261127/`이며 비밀·DB백업은 Git에 포함하지 않는다.
+
+## 2026-12-07 UAT Round 01 후속 승인
+
+[UAT 변경 명세](uat-round-01-spec.md)를 우선 적용한다. 모바일 4탭/로그인 목적지/요약 카드, PC 안내 팝업, 키오스크 무스크롤·태그 페이지 흐름에 한해 기존 명세를 대체한다. Refined Eco v1.3 에셋과 보안·거래·NFC 규칙은 유지한다. [수정·검증 결과](audit/uat-round-01-fixes.md), [외부 도메인 적용 절차](audit/uat-round-01-domain-setup.md)를 참조한다. 원본 전달 패키지와 이전 감사 이력은 변경하지 않았다.

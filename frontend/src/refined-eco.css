@@ -2644,3 +2644,119 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* UAT Round 01: role-preserving mobile cards and desktop access guide. */
+.user-web[data-tb-profile='user-mobile'] .uw-rental-summary > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 124px;
+  padding: 20px 12px;
+  border: 1px solid var(--tb-warm-border);
+  border-radius: var(--tb-radius);
+  background: var(--tb-soft-sage);
+  color: var(--tb-forest-primary);
+}
+.user-web[data-tb-profile='user-mobile'] .uw-rental-summary > div + div {
+  background: var(--tb-danger-bg);
+  color: var(--tb-danger-text);
+}
+.user-web .uw-rental-summary > div > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.user-web .uw-rental-summary > div > span svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.user-web .uw-rental-summary strong {
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.user-web[data-tb-profile='user-mobile'] :is(.uw-rental-row, .uw-history-entry, .uw-access-pass) {
+  border: 1px solid var(--tb-warm-border);
+  border-radius: var(--tb-radius);
+  background: var(--tb-warm-white);
+  box-shadow: none;
+}
+.user-web[data-tb-profile='user-mobile'] .uw-rental-row.is-overdue {
+  border-color: var(--tb-danger-bg);
+  background: var(--tb-warm-white);
+}
+.user-web .eco-access-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 28px;
+  border: 1px solid var(--tb-warm-border);
+  border-radius: 16px;
+  background: var(--tb-warm-white);
+  color: var(--tb-text-primary);
+  box-shadow: 0 16px 48px #103d2626;
+  text-align: center;
+}
+.eco-access-dialog::backdrop {
+  background: #103d2666;
+}
+.user-web .eco-access-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.user-web .eco-access-dialog h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.user-web .eco-access-dialog header button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  background: transparent;
+  color: var(--tb-forest-primary);
+}
+.user-web .eco-access-dialog p {
+  font-size: 15px;
+  margin: 20px 0;
+}
+.user-web .eco-access-dialog img {
+  display: block;
+  margin: 0 auto 16px;
+  max-width: 100%;
+  height: auto;
+}
+.user-web .eco-access-dialog > a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--tb-forest-primary);
+}
+.user-web .eco-access-dialog > label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+.user-web .eco-access-dialog input {
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--tb-forest-primary);
+}
+.user-web .eco-access-dialog > button {
+  width: 100%;
+  min-height: 48px;
+}
+
+@media (max-width: 1023px) {
+  .user-web[data-tb-profile='user-mobile'] .uw-rental-row:is(.uw-loan-tag, .uw-history-entry) {
+    grid-template-columns: 64px minmax(0, 1fr) 18px;
+  }
+}

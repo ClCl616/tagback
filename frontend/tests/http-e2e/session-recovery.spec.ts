@@ -45,7 +45,7 @@ test('initial connection failure remains recoverable after closing popup', async
   await expect(page.getByRole('heading', { name: '서비스에 연결하지 못했어요' })).toBeVisible();
   await page.unroute('**/api/v1/auth/session');
   await page.getByRole('button', { name: '다시 시도', exact: true }).click();
-  await expect(page.getByRole('link', { name: '이용 코드 보기', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '이용 코드', exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: '모바일 메뉴' })).toHaveCount(1);
 });
 

@@ -36,3 +36,7 @@ Forest Gallery v1.1/V3, 이전 민트 티켓·사물함, PIN/SMS 가입·공용 
 - 필요한 검증 후 로컬 커밋한다. 푸시·PR·원격 병합·운영 배포는 명시적 요청 없이 수행하지 않는다. CONTRIBUTING의 PR 승인·팀 협업·브랜치 보호 기준을 유지한다.
 
 작업 결과는 [최종 안정화 보고서](audit/final-quality-stabilization-20261207.md)에 별도로 기록한다.
+
+## 2026-12-07 UAT Round 01 후속 승인
+
+[UAT 변경 명세](uat-round-01-spec.md)를 우선 적용한다. 모바일 4탭/로그인 목적지/요약 카드, PC 안내 팝업, 키오스크 무스크롤·태그 페이지 흐름에 한해 기존 명세를 대체한다. Refined Eco v1.3 에셋과 보안·거래·NFC 규칙은 유지한다. [수정·검증 결과](audit/uat-round-01-fixes.md), [외부 도메인 적용 절차](audit/uat-round-01-domain-setup.md)를 참조한다. 원본 전달 패키지와 이전 감사 이력은 변경하지 않았다.

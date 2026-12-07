@@ -1,11 +1,13 @@
+import { fitsViewport } from './viewport-check';
 import { test, expect, type Page } from '@playwright/test';
 import { installHost } from './host-fixture';
 test.use({ viewport: { width: 1920, height: 1080 } });
 const shot = async (page: Page, id: string) => {
+  await fitsViewport(page, id);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
-  await page.screenshot({ path: `test-results/stabilization/after/${id}.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/uat-round-01/after/${id}.png`, fullPage: true });
 };
 test('KS complete transaction design states', async ({ page }) => {
   await installHost(page, 'windows');

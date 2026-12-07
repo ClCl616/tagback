@@ -59,7 +59,7 @@ import './user-web.css';
 import './mobile-viewport.css';
 import { EcoBrand } from '../shared/EcoBrand';
 import { useMobileExperience } from './useMobileExperience';
-import { MessagePopup } from '../shared/ui';
+import { MobileGuide } from './MobileGuide';
 
 type AuthState = { token: string; epoch: number; setToken: (token: string) => void };
 const Auth = createContext<AuthState>({ token: '', epoch: 0, setToken: () => {} });
@@ -293,7 +293,7 @@ const menu = [
   { to: '/mobile/items', label: '물품 조회', icon: Box },
   { to: '/mobile/rentals', label: '내 대여', icon: ClipboardList },
   { to: '/mobile/history', label: '이용 이력', icon: History },
-  { to: '/mobile/account', label: '내 정보', icon: UserRound },
+  { to: '/mobile/code', label: '이용 코드', icon: Ticket },
 ];
 const savedPositions = new Map<
   string,
@@ -485,7 +485,6 @@ const itemState: Record<string, string> = {
 };
 function CatalogPage() {
   const mobile = useMobileExperience();
-  const [showGuide, setShowGuide] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -520,14 +519,7 @@ function CatalogPage() {
   return (
     <>
       <div className="uw-catalog-heading-controls" hidden={!!selected}>
-        <Heading title="물품 조회">
-          {mobile && (
-            <Link className="primary uw-catalog-code" to="/mobile/code">
-              <Ticket size={20} />
-              이용 코드 보기
-            </Link>
-          )}
-        </Heading>
+        <Heading title="물품 조회">{!mobile && <MobileGuide />}</Heading>
         <div className="uw-catalog-controls">
           <label className="uw-search">
             <Search size={20} aria-hidden="true" />
@@ -564,23 +556,6 @@ function CatalogPage() {
             ))}
           </div>
         </div>
-        {!mobile && (
-          <div className="eco-mobile-guide">
-            <Info aria-hidden="true" />
-            <p>
-              로그인 및 이용 코드 발급은 모바일에서 가능합니다. 대여·반납은 키오스크에서 진행합니다.
-            </p>
-            <button className="primary" onClick={() => setShowGuide(true)}>
-              모바일 이용 안내 <ChevronRight size={18} />
-            </button>
-          </div>
-        )}
-        {showGuide && (
-          <MessagePopup title="모바일 이용 안내" onClose={() => setShowGuide(false)}>
-            <p>휴대폰 브라우저에서 아래 주소를 열어 주세요.</p>
-            <p className="eco-access-url">{window.location.origin}/mobile</p>
-          </MessagePopup>
-        )}
       </div>
       {!selected && <RefreshStatus resource={r} />}
       {kinds && !selected && <p className="uw-result-count">전체 {kinds.length}개 물품</p>}
@@ -898,21 +873,22 @@ function RentalsPage({ history = false }: { history?: boolean }) {
       {!history && all && (
         <div className="uw-rental-summary" aria-label="내 대여 요약">
           <div>
-            <span>미반납 (연체 포함)</span>
-            <strong>{all.length}개</strong>
+            <span>
+              <ClipboardList aria-hidden="true" />
+              미반납
+            </span>
+            <strong>{all.length}건</strong>
           </div>
           <div>
-            <span>연체</span>
-            <strong>{all.filter((row) => row.overdue).length}개</strong>
+            <span>
+              <Clock3 aria-hidden="true" />
+              연체
+            </span>
+            <strong>{all.filter((row) => row.overdue).length}건</strong>
           </div>
         </div>
       )}
-      {!history && (
-        <Link className="uw-text-link uw-history-link" to="/mobile/history">
-          <History size={18} />
-          이용 이력 보기 <ArrowRight size={18} />
-        </Link>
-      )}
+
       {history && (
         <div className="uw-history-filters">
           <label>
