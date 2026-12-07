@@ -1733,6 +1733,7 @@
   border-radius: 16px;
 }
 .kiosk-admin.ka-auth input {
+  width: 100%;
   background: var(--tb-warm-white);
   color: var(--tb-text-primary);
 }
@@ -2416,10 +2417,10 @@
 .eco-admin-top-exit {
   display: none;
 }
-.shared-kiosk-admin:has(.admin-web) .eco-admin-top-exit {
+.shared-kiosk-admin:has(.ka-tags) .eco-admin-top-exit {
   display: inline-flex;
 }
-.shared-kiosk-admin:has(.admin-web) .eco-admin-footer {
+.shared-kiosk-admin:has(.ka-tags) .eco-admin-footer {
   display: none;
 }
 @media (max-width: 767px) {
@@ -2432,6 +2433,7 @@
   }
   .admin-web .eco-item-list .aw-table-wrap td {
     display: block;
+    height: auto;
     padding: 0;
     border: 0;
     text-align: left;
@@ -2458,19 +2460,6 @@
     font-size: 11px;
     padding: 4px 6px;
   }
-}
-.shared-kiosk-admin:has(.admin-web) > header {
-  max-width: none;
-  padding: 0 16px;
-  position: relative;
-  z-index: 41;
-}
-.shared-kiosk-admin:has(.admin-web) .eco-admin-brand {
-  font-size: 18px;
-}
-.shared-kiosk-admin:has(.admin-web) .eco-admin-brand .eco-brand {
-  width: 170px;
-  height: 40px;
 }
 .eco-stock-distribution {
   display: flex;
@@ -2506,6 +2495,22 @@
 }
 
 /* Compliance fixes: keep list layout and share detail/preview image geometry. */
+.user-web .uw-item-detail > .uw-product-art {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: var(--tb-image-bg);
+  border-radius: var(--tb-image-radius);
+  overflow: hidden;
+}
+.user-web .uw-item-detail > .uw-product-art img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
 .uw-catalog-results:not([hidden]) {
   display: contents;
 }
@@ -2563,5 +2568,79 @@
   }
   .eco-system :is(h2, button, a) {
     word-break: keep-all;
+  }
+}
+
+.ka-tags {
+  max-width: 1550px;
+  margin: auto;
+  padding: 24px 32px 40px;
+}
+.shared-kiosk-admin .admin-web.ka-tags {
+  min-height: auto;
+}
+.ka-tags > h1 {
+  margin: 16px 0 32px;
+}
+.ka-tag-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.ka-tag-columns:not(:has(.aw-detail)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ka-tags .aw-search {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ka-tags .aw-search input {
+  width: 100%;
+  min-height: 64px;
+}
+.ka-tag-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.shared-kiosk-admin .ka-tags .ka-tag-list > button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 80px;
+  padding: 16px;
+  background: var(--tb-warm-white);
+  border: 1px solid var(--tb-warm-border);
+  border-radius: 12px;
+}
+.ka-tag-list > button[aria-pressed='true'] {
+  outline: 2px solid var(--tb-forest-primary);
+}
+.ka-tags .aw-detail {
+  position: static;
+  width: 100%;
+  max-width: none;
+}
+.shared-kiosk-admin .ka-tags .aw-detail .aw-item-art {
+  width: min(100%, 320px);
+}
+.shared-kiosk-admin .ka-tags :is(h2, h3) {
+  font-size: 28px;
+  margin: 16px 0;
+}
+.shared-kiosk-admin .ka-tags .aw-badge {
+  font-size: 18px;
+}
+.ka-tags button {
+  min-height: 64px;
+  font-size: 24px;
+}
+@media (max-width: 1023px) {
+  .ka-tag-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

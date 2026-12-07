@@ -1,3 +1,5 @@
+> **2026-12-07 확정 정책:** [현재 개발·서비스 정책](current-development-policy.md)을 먼저 적용합니다. Refined Eco v1.3 유지, 키오스크 관리자는 장치·NFC 전용, 이미지 입력은 2 MB(2,000,000바이트)입니다. 아래 과거 Forest Gallery/민트/PIN/SMS 지침은 현재 디자인·인증을 대체하지 않습니다. 개발·보안·데이터 무결성·협업 규칙은 계속 유효합니다.
+
 # Refined Eco v1.3 구현 및 검증 기록
 
 ## 2026-12-04 — 후속 Compliance 수정

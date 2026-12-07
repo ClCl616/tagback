@@ -49,6 +49,8 @@ public class SessionAuthenticationInterceptor implements HandlerInterceptor {
             if (admins == null) throw new AuthException(AuthErrorCode.SESSION_REQUIRED);
             var principal = admins.authenticate(kioskAdmin ? AdminCredentials.bearer(request) : AdminCredentials.cookie(request),
                     kioskAdmin ? "KIOSK" : "WEB");
+            if (kioskAdmin && !kioskManagementRoute(request.getRequestURI(), request.getMethod()))
+                throw new AuthException(AuthErrorCode.FORBIDDEN);
             if(principal.mustChangePassword() && !request.getRequestURI().matches(".*/(session|logout|password)$"))
                 throw new AuthException(AuthErrorCode.FORBIDDEN);
             request.setAttribute(AdminPrincipal.ATTRIBUTE, principal);
@@ -77,5 +79,14 @@ public class SessionAuthenticationInterceptor implements HandlerInterceptor {
         var user = service.authenticate(token);
         request.setAttribute(AuthenticatedUser.ATTRIBUTE, user);
         return true;
+    }
+
+    // KIOSK sessions manage devices and tag connections, never general web administration.
+    private static boolean kioskManagementRoute(String path, String method) {
+        if ("GET".equals(method)) return path.matches(
+                "/api/v1/(kiosk/admin/(session|items)|admin/(auth/session|items)|items(/[1-9][0-9]*)?|item-types)")
+                || path.matches("/api/items/[1-9][0-9]*/tag");
+        return "POST".equals(method) && (path.matches("/api/v1/kiosk/admin/(tags|logout)")
+                || path.matches("/api/v1/admin/auth/(password|logout)"));
     }
 }

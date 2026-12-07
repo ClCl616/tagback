@@ -1,3 +1,5 @@
+> **2026-12-07 확정 정책:** [현재 개발·서비스 정책](docs/current-development-policy.md)을 먼저 적용합니다. Refined Eco v1.3 유지, 키오스크 관리자는 장치·NFC 전용, 이미지 입력은 2 MB(2,000,000바이트)입니다. 아래 과거 Forest Gallery/민트/PIN/SMS 지침은 현재 디자인·인증을 대체하지 않습니다. 개발·보안·데이터 무결성·협업 규칙은 계속 유효합니다.
+
 > **2026-12-03 현재 기준: Refined Eco v1.3.** 이번 사용자 승인으로 아래 Forest Gallery 시각 규칙을 대체합니다. 패키지 명세·토큰·제공 에셋과 최신 시안을 적용하며 인증·권한·API·DB·NFC·미확인 거래 보호는 유지합니다. 활성 스타일은 `frontend/src/refined-eco.css`와 `refined-eco-tokens.css`입니다. 사용자 PC는 공개 조회 전용, 모바일은 기존 인증·통합 코드 흐름을 사용합니다. 구현·화면별 검증·남은 차이는 [구현 및 검증 기록](docs/refined-eco-implementation.md)을 따릅니다. 아래 내용은 이전 이력입니다.
 
 # 기여 안내

@@ -1,3 +1,5 @@
+> 2026-12-07 후속: [잔여 항목 해결·최종 안정화 보고서](final-quality-stabilization-20261207.md). 아래 감사·F01~F09 수정 이력은 보존합니다.
+
 # TagBack Refined Eco v1.3 구현 정밀 감사
 
 > **2026-12-04 수정 후 갱신:** F01~F09는 **FIXED**, C01~C03 및 S01~S03는 **OPEN**, B01~B06은 **BLOCKED**. [수정·재검증 보고서](implementation-compliance-fixes.md)에 변경 파일·재현 조건·전후 캡처·회귀 결과를 기록했다. 아래 최초 감사 결과는 43aa21c 시점의 이력이며 현재 미해결 결함 목록과 구분한다. DEFERRED로 임의 전환한 항목은 없다.

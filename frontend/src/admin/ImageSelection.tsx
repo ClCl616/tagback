@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { request } from '../shared/http';
 
-// Preserve the existing limit; the MiB documentation conflict is tracked as C03.
+// C03: decimal 2 MB input policy (2,000,000 bytes), shared by create/edit/detail.
 export async function saveItemImage(id: string, file: File, type = false) {
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -35,7 +35,7 @@ export function ImageSelection({
     return () => URL.revokeObjectURL(url);
   }, [file]);
   return (
-    <div className="aw-image-selection">
+    <div className="aw-image-selection" data-dirty={!!file}>
       <label>
         {label}
         <input
@@ -49,13 +49,14 @@ export function ImageSelection({
               next &&
               (!['image/png', 'image/jpeg'].includes(next.type) || next.size > 2_000_000)
             ) {
-              setError('2MB 이하의 PNG 또는 JPG 이미지를 선택해 주세요.');
+              setError('2 MB (2,000,000바이트) 이하의 PNG 또는 JPG 이미지를 선택해 주세요.');
               e.target.value = '';
               onChange(undefined);
             } else onChange(next);
           }}
         />
       </label>
+      <small>PNG/JPG · 최대 2 MB (2,000,000바이트)</small>
       {file && preview && (
         <>
           <div className="aw-image-preview">

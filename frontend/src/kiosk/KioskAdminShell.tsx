@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { MemoryRouter, UNSAFE_LocationContext, useLocation, Link } from 'react-router-dom';
+import { MemoryRouter, UNSAFE_LocationContext, useLocation } from 'react-router-dom';
 import { KioskSystem } from './KioskSystem';
 import { EcoBrand } from '../shared/EcoBrand';
-import AdminWeb from '../admin/AdminWeb';
+import { KioskTags } from './KioskTags';
 import { KioskAdminContext } from '../admin/KioskAdminContext';
 import { kioskRequest } from '../kiosk-host/transport';
 import { setAdminTransport } from '../shared/http';
@@ -233,14 +233,5 @@ function EmbeddedAdmin() {
 
 function AdminWorkspace() {
   const location = useLocation();
-  return location.pathname === '/admin' ? (
-    <KioskSystem />
-  ) : (
-    <>
-      <Link className="eco-system-back" to="/admin">
-        시스템 관리로
-      </Link>
-      <AdminWeb />
-    </>
-  );
+  return location.pathname === '/admin/tags' ? <KioskTags /> : <KioskSystem />;
 }

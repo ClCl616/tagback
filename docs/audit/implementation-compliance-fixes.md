@@ -1,3 +1,5 @@
+> 2026-12-07 후속: [잔여 항목 해결·최종 안정화 보고서](final-quality-stabilization-20261207.md). 아래 감사·F01~F09 수정 이력은 보존합니다.
+
 # Implementation Compliance Audit 수정 및 재검증
 
 2026-12-04, `C:/Projects/tagback`, 브랜치 `codex/refined-eco-v1.3`. 수정 기준 커밋은 감사 문서 커밋 **230ed733e6267b7517d0dc7a89c83311454dd7ca**이며, 그 안의 구현은 **43aa21c**다. 시작 시 사용자 미추적 `docs/design/`만 있었고 해당 패키지는 변경하지 않았다.

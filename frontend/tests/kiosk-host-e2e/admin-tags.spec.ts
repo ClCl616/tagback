@@ -5,7 +5,8 @@ async function host(page: Page, lose = false) {
   await page.addInitScript(
     ({ lose }) => {
       let listener: ((read: any) => void) | undefined,
-        lost = false;
+        lost = false,
+        connected = false;
       const calls: any[] = [];
       Object.assign(window, {
         adminCalls: calls,
@@ -62,7 +63,7 @@ async function host(page: Page, lose = false) {
                     itemTypeId: '1',
                     itemName: '새 우산',
                     itemTypeName: '우산',
-                    status: 'TAG_PENDING',
+                    status: connected ? 'AVAILABLE' : 'TAG_PENDING',
                   },
                   {
                     itemId: '2',
@@ -84,7 +85,8 @@ async function host(page: Page, lose = false) {
                 else if (path === '/api/v1/item-types')
                   data = { itemTypes: [{ itemTypeId: '1', itemTypeName: '우산' }] };
                 else if (path === '/api/v1/items/1') data = items[0];
-                else if (path === '/api/items/1/tag') data = { tag: null };
+                else if (path === '/api/items/1/tag')
+                  data = { tag: connected ? { itemId: 1, uid: 'AABBCCDD', status: 'ACTIVE' } : null };
                 else {
                   const key = path.endsWith('/users')
                     ? 'users'
@@ -107,6 +109,7 @@ async function host(page: Page, lose = false) {
                   lost = true;
                   throw Error('lost response');
                 }
+                connected = true;
                 data = { itemId: c.itemId, uid: c.proof.uid, status: 'AVAILABLE' };
                 break;
               case 'admin-logout':
@@ -132,6 +135,67 @@ async function login(page: Page) {
   await page.getByRole('link', { name: '태그 등록', exact: true }).click();
   await page.getByRole('button', { name: '전체', exact: true }).click();
 }
+
+test('C02 all kiosk administrator design states expose only device and tag tools', async ({
+  page,
+}) => {
+  const shot = async (id: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+    await page.screenshot({ path: `test-results/stabilization/after/${id}.png`, fullPage: true });
+  };
+  await host(page, true);
+  const widths = await page
+    .locator('.ka-auth form input')
+    .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().width));
+  expect(Math.abs(widths[0] - widths[1])).toBeLessThanOrEqual(1);
+  await shot('KA-01');
+  await page.getByLabel('관리자 번호').fill('000');
+  await page.getByLabel('비밀번호', { exact: true }).fill('test-admin-password');
+  await page.getByRole('button', { name: '관리자 로그인', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '시스템 관리', exact: true })).toBeVisible();
+  await shot('KA-02');
+  await page.getByRole('button', { name: '연결 확인', exact: true }).click();
+  await shot('KA-03');
+  await page.getByRole('button', { name: '인식 테스트', exact: true }).click();
+  await page.evaluate(() => (window as any).adminScan());
+  await expect(page.getByText('태그 인식 완료', { exact: true })).toBeVisible();
+  await shot('KA-04');
+  await page.getByRole('link', { name: '태그 등록', exact: true }).click();
+  await page.getByRole('button', { name: /새 우산/ }).click();
+  await expect(page.getByRole('button', { name: 'NFC 태그 등록', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '이용 화면으로', exact: true })).toBeInViewport();
+  await shot('KA-05');
+  for (const width of [1366, 1280, 800]) {
+    await page.setViewportSize({ width, height: width === 800 ? 1280 : 768 });
+    await shot(`KA-05-${width}`);
+  }
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  expect(await page.getByRole('button', { name: /물품.*(등록|수정|삭제)/ }).count()).toBe(0);
+  await page.getByRole('button', { name: 'NFC 태그 등록', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await shot('KA-06');
+  await page.evaluate(() => (window as any).adminScan());
+  await expect(page.getByRole('button', { name: '태그 연결 확정' })).toBeEnabled();
+  await shot('KA-07');
+  await page.getByRole('button', { name: '태그 연결 확정' }).click();
+  await expect(
+    page.getByText('결과가 확인될 때까지 다른 작업을 진행할 수 없습니다.'),
+  ).toBeVisible();
+  await shot('KA-09');
+  await page.getByRole('button', { name: '연결 결과 다시 확인' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('태그 연결을 완료했습니다.')).toBeVisible();
+  await expect(page.getByText('물품을 조회하고 있습니다…')).toHaveCount(0);
+  await expect(page.locator('.aw-detail')).toContainText('AABBCCDD');
+  await shot('KA-08');
+  expect(
+    await page.evaluate(() =>
+      (window as any).adminCalls.some((c: any) => /users|rentals|accounts/.test(c.path || '')),
+    ),
+  ).toBe(false);
+});
 test('embedded admin controls and pending badge remain readable in the Refined Eco theme', async ({
   page,
 }) => {
@@ -270,14 +334,12 @@ test('F07 system cards remain readable at narrow portrait and reference sizes', 
   ]) {
     await page.setViewportSize({ width, height });
     await expect(page.getByRole('button', { name: '인식 테스트', exact: true })).toBeVisible();
-    const headings = await page
-      .locator('.eco-system h2')
-      .evaluateAll((nodes) =>
-        nodes.map((e) => ({
-          height: e.getBoundingClientRect().height,
-          font: parseFloat(getComputedStyle(e).fontSize),
-        })),
-      );
+    const headings = await page.locator('.eco-system h2').evaluateAll((nodes) =>
+      nodes.map((e) => ({
+        height: e.getBoundingClientRect().height,
+        font: parseFloat(getComputedStyle(e).fontSize),
+      })),
+    );
     expect(headings.every((h) => h.height < h.font * 2)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,

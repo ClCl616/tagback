@@ -219,6 +219,7 @@ export default function AdminWeb() {
         !identity.current ||
         document.visibilityState !== 'visible' ||
         document.querySelector('dialog[open]') ||
+        document.querySelector('.aw-editor-page, [data-dirty="true"]') ||
         document.activeElement?.matches('input,textarea,select')
       )
         return;
@@ -360,9 +361,10 @@ function Workspace({
     restoreY = useRef(0);
   const accessError = useAdminError();
   const searchKey = JSON.stringify([section, q, kind, filter, data.loadedAt]);
+  const reuseCatalog = itemView && section !== 'tags' && !q.trim() && !kind && !filter;
   const [serverItems, setServerItems] = useState<{ key: string; items: Item[]; error?: unknown }>();
   useEffect(() => {
-    if (!itemView) return;
+    if (!itemView || reuseCatalog) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const query = new URLSearchParams();
@@ -397,9 +399,10 @@ function Workspace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchKey, itemView, accessError]);
-  const searching = itemView && serverItems?.key !== searchKey;
-  const searchError = serverItems?.key === searchKey ? serverItems.error : undefined;
+  }, [searchKey, itemView, reuseCatalog, accessError]);
+  const searching = itemView && !reuseCatalog && serverItems?.key !== searchKey;
+  const searchError =
+    !reuseCatalog && serverItems?.key === searchKey ? serverItems.error : undefined;
   const headingKey = section + ':' + selected;
   useEffect(() => {
     setMenuOpen(false);
@@ -436,7 +439,9 @@ function Workspace({
   };
   const compare = (values: unknown[]) =>
     values.join(' ').toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
-  const items = (serverItems?.key === searchKey ? serverItems.items : []).filter(
+  const items = (
+    reuseCatalog ? data.catalog.items : serverItems?.key === searchKey ? serverItems.items : []
+  ).filter(
     (i) =>
       (!kind || kind === i.kindId) &&
       (section !== 'tags'
@@ -943,6 +948,18 @@ function Workspace({
                               ['대여일', formatDate(selectedRecord.rentedAt)],
                               ['반납 예정', formatDate(selectedRecord.dueAt)],
                               ['반납일', formatDate(selectedRecord.returnedAt)],
+                              ...(selectedRecord.status === 'RETURNED'
+                                ? [
+                                    [
+                                      '반납 당시 상태',
+                                      selectedRecord.returnCondition === 'NORMAL'
+                                        ? '정상'
+                                        : selectedRecord.returnCondition === 'DAMAGED'
+                                          ? '손상'
+                                          : '기록 없음',
+                                    ] as [string, React.ReactNode],
+                                  ]
+                                : []),
                             ]}
                           />
                           {selectedRecord.status === 'RETURNED' && selectedRecord.overdue && (

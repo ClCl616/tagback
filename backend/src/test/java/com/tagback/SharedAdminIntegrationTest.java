@@ -94,7 +94,7 @@ class SharedAdminIntegrationTest {
         mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/admin/auth/password").header("Authorization","Bearer "+token).contentType("application/json")
             .content(json.writeValueAsString(Map.of("currentPassword",temporary,"newPassword","Personal-test-2026!")))).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/item-types").header("Authorization","Bearer "+token).header("X-TagBack-Admin","1")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/admin/accounts").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(patch("/api/v1/admin/accounts/001").cookie(owner).contentType("application/json")
@@ -125,12 +125,40 @@ class SharedAdminIntegrationTest {
         mvc.perform(get("/api/v1/admin/auth/session").cookie(cookie)).andExpect(status().isOk());
         mvc.perform(get("/api/v1/auth/session").cookie(cookie)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/kiosk/admin/items").cookie(cookie)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/kiosk/admin/items").header("Authorization","Bearer "+token)).andExpect(status().isOk());
         mvc.perform(post("/api/v1/admin/auth/logout").cookie(cookie)).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/admin/auth/session").cookie(cookie)).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/kiosk/admin/logout").header("Authorization","Bearer "+token)).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/kiosk/admin/session").header("Authorization","Bearer "+token)).andExpect(status().isUnauthorized());
+    }
+    @Test void kioskScopeDeniesGeneralManagementButWebAndTagLookupRemainAvailable() throws Exception {
+        Cookie owner=web();long id=item(owner);String token=kiosk();
+        for(String path:List.of("/api/v1/admin/users","/api/v1/admin/rentals","/api/v1/admin/accounts")) {
+            mvc.perform(get(path).header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
+            mvc.perform(get(path).cookie(owner)).andExpect(status().isOk());
+        }
+        for(String path:List.of("/api/v1/admin/items","/api/v1/items/"+id,"/api/items/"+id+"/tag"))
+            mvc.perform(get(path).header("Authorization","Bearer "+token).header("X-TagBack-Admin","1")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/items").header("Authorization","Bearer "+token).contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/items/"+id).header("Authorization","Bearer "+token).contentType("application/json").content("{\"itemName\":\"denied\"}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/items/"+id).header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/items/"+id+"/image").header("Authorization","Bearer "+token).contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        assertEquals("우산",jdbc.queryForObject("select item_name from items where item_id=?",String.class,id));
+    }
+    @Test void imageUploadEnforcesDecimalTwoMegabyteBoundary() throws Exception {
+        Cookie owner=web();long id=item(owner);
+        var image=new java.awt.image.BufferedImage(2,2,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out=new java.io.ByteArrayOutputStream();javax.imageio.ImageIO.write(image,"png",out);
+        for(int size:new int[]{1_999_999,2_000_000,2_000_001}) {
+            String payload=json.writeValueAsString(Map.of("data",Base64.getEncoder().encodeToString(Arrays.copyOf(out.toByteArray(),size))));
+            for(String path:List.of("/api/v1/items/"+id+"/image","/api/v1/item-types/"+typeId+"/image"))
+                mvc.perform(put(path).cookie(owner).contentType("application/json").content(payload))
+                    .andExpect(size<=2_000_000?status().isOk():status().isBadRequest());
+        }
     }
     @Test void wrongPasswordsAreRateLimitedAndOriginsRejected() throws Exception {
         for(int i=0;i<10;i++) mvc.perform(post("/api/v1/admin/auth/login").contentType("application/json")

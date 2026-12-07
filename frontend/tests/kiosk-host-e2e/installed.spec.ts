@@ -147,6 +147,8 @@ for (const viewport of [
       ).toBeLessThanOrEqual(1);
       const footer = await page.locator('.kiosk-footer').boundingBox();
       expect(footer!.y + footer!.height).toBeLessThanOrEqual(viewport.height + 1);
+      const buttons = await page.locator('.kiosk-footer button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().bottom));
+      expect(buttons.every(bottom=>bottom<=viewport.height+1), `${stage}: footer controls`).toBe(true);
     };
     await fits('start');
     await page.screenshot({ path: `test-results/kiosk-home-${viewport.width}.png` });

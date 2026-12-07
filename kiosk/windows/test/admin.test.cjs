@@ -157,9 +157,9 @@ test("shared admin API allows only bounded server routes and methods", async () 
   const command = {
     action: "admin-api",
     adminRef,
-    path: "/api/v1/admin/accounts",
-    method: "POST",
-    body: { adminNumber: "001", name: "Tester" },
+    path: "/api/v1/admin/items?page=0&size=100",
+    method: "GET",
+    body: null,
   };
   await host.request(req(command));
   assert.equal(
