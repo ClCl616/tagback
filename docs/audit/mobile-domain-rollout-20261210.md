@@ -1,5 +1,7 @@
 # 모바일 도메인 서버 설정 적용 — 2026-12-10
 
+> **13:40 KST 후속: 서버 전환 완료 / 실제 계정 로그인 완료는 미검증.** 사용자의 DNS 해결 확인 및 자동 이동 활성화 요청으로 아래 준비된 설정을 적용했다. 이전 BLOCKED 기록은 당시 이력으로 보존한다. 상세 결과는 문서 끝의 후속 절을 참조한다.
+
 상태 **PARTIAL / 인증서 발급 BLOCKED**. 사용자의 서버 미적용 설정 전체 작업 승인으로 실행했다. 정상 HTTPS 확인 전에는 자동 이동과 OAuth 콜백을 전환하지 않는다.
 
 ## 대상과 현재 상태
@@ -49,3 +51,30 @@ Caddy 자체의 인증서 자동 재시도는 계속된다. 별도의 자동 배
 5. 복구가 필요하면 이후 변경을 먼저 대조하고 Compose/nginx 백업을 복원 후 `docker compose -p tagback-home -f compose.home.yaml up -d --no-deps --no-build --wait api web` 실행. Caddy는 해당 TagBack 변경만 복구·validate·reload한다. DB를 과거 백업으로 덮어쓰지 않는다.
 
 전체 모바일 도메인 전환을 완료로 표시하지 않는다. 이미 정상인 기존 로그인·사용자 데이터·키오스크 연결을 보존한 상태다.
+
+## 후속 — 13:40 KST 자동 이동 활성화
+
+- 일반 DNS와 정상 TLS 검증으로 모바일 health200 확인. DNS 강제 매핑/인증서 검증 우회 없이 접속 성공.
+- 운영 Compose/nginx가 준비 당시 백업과 동일하고 새 이미지 ID가 일치함을 확인 후 apply.ps1 실행. API/웹 재생성 및 healthy 확인. DB 컨테이너는 보존했다.
+- 웹 `tagback-web:mobile-93abdc6` 적용, `VITE_USER_DOMAIN_ROUTING=enabled` 빌드. 재빌드 경로와 인자도 운영 Compose에 반영.
+- API `TAGBACK_KAKAO_REDIRECT_URI=https://m.tagback.chiro1.cloud/api/v1/auth/kakao/callback`, 허용 Origin은 기존 apex와 m 두 값. 와일드카드/Cookie Domain 확장 없음. API 이미지는 기존 refined-75eb7e7 유지.
+- nginx server_name에 두 호스트 명시, API Host 헤더는 요청 $host 전달. nginx -t 통과.
+- 데이터 users3/items20/rentals0/tags0 유지. 앱 기능·디자인 코드 변경 없음. 실제 카카오 로그인 시도 시작에 필요한 정상 OAuth 흐름 기록 외 업무 데이터 생성 없음.
+
+| 실제 운영 검증 | 결과 |
+|---|---|
+| 모바일390×844 apex→m | PASS, 검색 query 보존 |
+| 모바일844×390 회전 | PASS, 이용 코드 탭 유지 |
+| PC1440×900 m→apex | PASS, 공개 조회 화면 |
+| 관리자 로그인1440×900 | PASS, apex 유지 |
+| 브라우저 키오스크1920×1080 | PASS, apex 유지; 실물 NFC 거래 미실행 |
+| 위 화면 JS/가로 넘침 | pageerror0, 가로 넘침 없음 |
+| m의 카카오 로그인 버튼 | PASS, accounts.kakao.com 실제 로그인 화면 진입, KOE/앱 설정 오류 없음 |
+| 실제 계정 로그인·가입·콜백 완료 | 미검증, 사용자 실제 기기로 확인 필요 |
+| 두 호스트 health/catalog | 각각200 |
+| 두 호스트 비로그인 admin/users | 각각401 |
+| 두 호스트 dev 경로 | 각각404 |
+
+실제 모바일 화면과 카카오 로그인 진입 캡처를 직접 열람했다. 증거: 로컬 Git 제외 `frontend/test-results/mobile-domain-20261210/results.json`, `api-checks.json`, `mobile-redirect.png`, `pc-from-mobile.png`, `admin.png`, `kiosk.png`, `kakao-entry.png`. results의 dnsOverride=false. 기존 apex 로그인 세션 예외는 앞선 격리 E2E로 확인한 것이며 실제 사용자 세션 전수 시험은 아니다.
+
+현재 새 모바일 접속은 m으로 이동한다. 유효한 apex 세션은 기존 정책상 강제 이전하지 않는다. PC의 m 접근은 apex로 돌아가며 관리자/API/키오스크 경로는 사용자 웹 리다이렉트 대상이 아니다. 설치형 Windows 앱은 교체하지 않았다. 원격 Git push/병합 없음.
