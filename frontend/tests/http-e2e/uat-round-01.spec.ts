@@ -10,7 +10,7 @@ test('UAT PC guide: real QR, focus, Escape, once per visit and seven-day expiry'
   await page.goto('/mobile/items');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('link')).toHaveAttribute('href', url);
+  await expect(dialog.getByText('모바일에서 TagBack 홈페이지에 접속해 주세요.')).toBeVisible();
   await expect(dialog.getByRole('img')).toBeVisible();
   expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
   for (let i = 0; i < 8; i++) {
@@ -91,6 +91,8 @@ test.describe('UAT mobile navigation and cards', () => {
       expect(Math.abs(boxes[0].w - boxes[1].w)).toBeLessThan(1);
       expect(boxes[0].h).toBe(boxes[1].h);
       for (const b of boxes) {
+        expect(b.h).toBeGreaterThanOrEqual(76);
+        expect(b.h).toBeLessThanOrEqual(88);
         expect(Math.abs(b.center - b.labelCenter)).toBeLessThan(1);
         expect(Math.abs(b.center - b.countCenter)).toBeLessThan(1);
         expect(b.gap).toBe('8px');

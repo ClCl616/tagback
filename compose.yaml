@@ -29,6 +29,7 @@ services:
     environment:
       TAGBACK_KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
       TAGBACK_KAKAO_REDIRECT_URI: ${KAKAO_REDIRECT_URI:-}
+      TAGBACK_KAKAO_PC_REDIRECT_URI: ${KAKAO_PC_REDIRECT_URI:-}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tagback
       SPRING_DATASOURCE_USERNAME: tagback_user
       SPRING_CONFIG_IMPORT: configtree:/run/secrets/

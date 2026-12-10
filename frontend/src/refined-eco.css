@@ -2489,8 +2489,12 @@
   min-width: 0;
 }
 @media (max-width: 1200px) {
-  .eco-stock-ring {
-    display: none;
+  .eco-stock-distribution {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .eco-stock-distribution .eco-stock-list {
+    flex-basis: 180px;
   }
 }
 
@@ -2651,9 +2655,9 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  min-height: 124px;
-  padding: 20px 12px;
+  gap: 4px;
+  min-height: 84px;
+  padding: 10px 12px;
   border: 1px solid var(--tb-warm-border);
   border-radius: var(--tb-radius);
   background: var(--tb-soft-sage);
@@ -2677,7 +2681,7 @@
   flex: none;
 }
 .user-web .uw-rental-summary strong {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 750;
   line-height: 1.2;
 }
@@ -2758,5 +2762,193 @@
 @media (max-width: 1023px) {
   .user-web[data-tb-profile='user-mobile'] .uw-rental-row:is(.uw-loan-tag, .uw-history-entry) {
     grid-template-columns: 64px minmax(0, 1fr) 18px;
+  }
+}
+
+/* UAT Round 02: scoped component corrections, existing surfaces/assets preserved. */
+.user-web .secondary {
+  background: var(--tb-soft-sage);
+  color: var(--tb-forest-deep);
+  border: 1px solid var(--tb-warm-border);
+  min-height: var(--tb-buttonHeight);
+  border-radius: var(--tb-radius);
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+}
+.user-web .secondary:hover:not(:disabled) {
+  background: var(--tb-warm-white);
+}
+:is(.user-web, .admin-web) button:focus-visible {
+  outline: 3px solid var(--tb-forest-primary);
+  outline-offset: 3px;
+}
+:is(.user-web, .admin-web) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.admin-web .aw-item-art {
+  margin: 6px auto 16px;
+}
+.admin-web .aw-image-area {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.admin-web .aw-image-editor {
+  text-align: left;
+  border: 0;
+  margin: 12px 0;
+  padding: 0;
+}
+.admin-web .aw-detail h3 {
+  font-size: 20px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--tb-text-primary);
+}
+.admin-web .aw-fields > div {
+  font-size: 15px;
+  gap: 12px;
+  border-color: var(--tb-warm-border);
+}
+.admin-web .aw-fields dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.admin-web .aw-empty {
+  width: 100%;
+  box-sizing: border-box;
+  align-self: center;
+  justify-self: stretch;
+  grid-column: 1/-1;
+  padding: 32px 16px;
+}
+.admin-web .aw-empty h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.admin-web .aw-badge:is(.pending, .tag_pending) {
+  color: var(--tb-state-pending);
+  background: var(--tb-pending-bg);
+}
+.admin-web .aw-badge.inspection {
+  color: var(--tb-state-inspection);
+  background: var(--tb-maintenance-bg);
+}
+.admin-web .aw-badge.repair {
+  color: var(--tb-state-repair);
+  background: var(--tb-danger-bg);
+}
+.admin-web .aw-badge.available {
+  color: var(--tb-state-available);
+  background: var(--tb-available-bg);
+}
+.admin-web .aw-badge.rented {
+  color: var(--tb-state-rented);
+  background: var(--tb-rented-bg);
+}
+.admin-web .aw-badge:is(.overdue, .deleted) {
+  color: var(--tb-danger-text);
+  background: var(--tb-danger-bg);
+}
+.user-web .uw-login-overlay {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--tb-warm-border);
+  border-radius: var(--tb-radius);
+  background: var(--tb-warm-white);
+  color: var(--tb-text-primary);
+  padding: 24px;
+  margin: auto;
+  box-shadow: 0 8px 32px #103d2626;
+}
+.user-web .uw-login-overlay::backdrop {
+  background: #103d2655;
+}
+.user-web .uw-login-overlay .uw-login-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 8px;
+  min-width: 44px;
+}
+.user-web .uw-login-overlay .eco-brand {
+  max-width: 200px;
+}
+.user-web .uw-login-overlay .auth-flow {
+  border: 0;
+  box-shadow: none;
+  padding: 16px 0 0;
+  background: transparent;
+  margin: 0;
+}
+.user-web .uw-login-overlay.is-sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100dvh - 16px);
+  border-radius: 24px 24px 0 0;
+  padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+  animation: login-sheet-in 0.2s ease-out;
+}
+@keyframes login-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .user-web .uw-login-overlay.is-sheet {
+    animation: none;
+  }
+}
+
+.user-web .uw-pill.available {
+  background: var(--tb-available-bg);
+  color: var(--tb-state-available);
+}
+.user-web .uw-pill.rented {
+  background: var(--tb-rented-bg);
+  color: var(--tb-state-rented);
+}
+.user-web .uw-pill.inspection {
+  background: var(--tb-maintenance-bg);
+  color: var(--tb-state-inspection);
+}
+.user-web .uw-pill.repair {
+  background: var(--tb-danger-bg);
+  color: var(--tb-state-repair);
+}
+.user-web .uw-pill.pending {
+  background: var(--tb-pending-bg);
+  color: var(--tb-state-pending);
+}
+.kiosk-v2 .badge.green {
+  background: var(--tb-available-bg);
+  color: var(--tb-available-text);
+}
+.kiosk-v2 .badge.orange {
+  background: var(--tb-maintenance-bg);
+  color: var(--tb-maintenance-text);
+}
+.kiosk-v2 .badge.red {
+  background: var(--tb-danger-bg);
+  color: var(--tb-danger-text);
+}
+
+/* Mobile overview also uses table cards; long names must grow their own row. */
+@media (max-width: 767px) {
+  .admin-web .eco-overview-items .aw-table-wrap td {
+    height: auto;
+    min-height: 44px;
+  }
+  .admin-web .eco-overview-items .aw-row-link {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

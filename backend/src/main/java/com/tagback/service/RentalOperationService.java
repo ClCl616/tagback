@@ -26,6 +26,7 @@ public class RentalOperationService {
     @Transactional
     public Outcome checkout(Grant authenticatedGrant, UUID key, long itemId, long itemTypeId) {
         var grant = store.grantById(authenticatedGrant.id()).orElseThrow(RentalException::grantInvalid);
+        store.lockCodeUser(grant.codeId());
         var code = store.lockCode(grant.codeId()).orElseThrow(RentalException::grantInvalid);
         requireUnexpired(grant.expiresAt(), code.expiresAt());
         var prior = store.operation(grant.id(), key);

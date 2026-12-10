@@ -46,6 +46,20 @@ class KakaoOAuthIntegrationTest {
  void verified(Flow f) {oauth.callback(f.state(),f.browser(),"provider-code",null);}
  Cookie flowCookie(Flow f) {return new Cookie(KakaoOAuthController.FLOW,f.browser());}
  Cookie sessionCookie(String token) {return new Cookie(AuthCookies.SESSION_COOKIE,token);}
+ @Test void callbackUsesTheRedirectBoundToTheOriginalPcOrMobileAttempt() {
+  for (String origin : List.of("https://tagback.chiro1.cloud", "https://m.tagback.chiro1.cloud")) {
+   String redirect=origin+"/api/v1/auth/kakao/callback";
+   when(kakao.redirectForOrigin(origin)).thenReturn(redirect);
+   when(kakao.authorize(anyString(),eq(false),eq(redirect))).thenAnswer(i->i.getArgument(0));
+   when(kakao.exchange("bound-code",redirect)).thenReturn(new KakaoClient.Identity(id,"테스트"));
+   var started=oauth.startWithOrigin(null,"/mobile/items",false,"bound-test",origin);
+   assertEquals(redirect,db.queryForObject("select redirect_uri from oauth_attempts where state_hash=?",String.class,secrets.tokenHash(started.url())));
+   oauth.callback(started.url(),started.browser(),"bound-code",null);
+   verify(kakao).exchange("bound-code",redirect);
+   assertThrows(AuthException.class,()->oauth.callback(started.url(),started.browser(),"bound-code",null));
+  }
+  verify(kakao,never()).exchange("bound-code");
+ }
  @Test void firstSignupIsEditableAndRentalCodeRemainsSixDigitsWithoutPhone() {
   var f=flow(); verified(f);
   assertTrue(oauth.pending(f.browser()).needsSignup());
@@ -147,5 +161,23 @@ class KakaoOAuthIntegrationTest {
   verify(kakao).authorize(anyString(),eq(true));
   assertThrows(AuthException.class,()->sessions.current(issued.token()));
   assertThrows(AuthException.class,()->oauth.pending(old.browser()));
+ }
+
+ @Autowired UserDeletionService deletions;
+ @Test void deletionRevokesCredentialsAndNewSignupGetsNewIdentity() {
+  var first=flow();verified(first);var issued=oauth.finish(first.browser(),"old","학생");long old=Long.parseLong(issued.userId());
+  var code=codes.issue(old);var grant=codes.verify(code.code(),"deletion-test");
+  var session=UUID.randomUUID();
+  db.update("insert into admin_sessions(session_id,token_hash,password_version,channel,created_at,expires_at) values (?,?,'test','WEB',now(),now()+interval '1 hour')",session,secrets.tokenHash(secrets.generateToken()));
+  deletions.delete(old,new AdminPrincipal(session,"WEB",java.time.Instant.now().plusSeconds(3600)));
+  assertThrows(AuthException.class,()->sessions.current(issued.token()));
+  assertThrows(AuthException.class,()->codes.issue(old));
+  assertThrows(Exception.class,()->codes.verify(code.code(),"deletion-test"));
+  assertThrows(Exception.class,()->codes.authenticate(grant.token()));
+  assertThrows(AuthException.class,()->oauth.finish(first.browser(),"replay","학생"));
+  var second=flow();verified(second);assertTrue(oauth.pending(second.browser()).needsSignup());
+  var fresh=oauth.finish(second.browser(),"new","학생");assertNotEquals(issued.userId(),fresh.userId());
+  assertEquals(1,db.queryForObject("select count(*) from users where kakao_user_id=? and deleted_at is null",Integer.class,id));
+  assertEquals(2,db.queryForObject("select count(*) from users where kakao_user_id=?",Integer.class,id));
  }
 }

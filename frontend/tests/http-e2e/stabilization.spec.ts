@@ -168,6 +168,7 @@ test('N02 auto refresh preserves an unsaved image after focus leaves the input',
   await server(page);
   await page.goto('/admin/items');
   await page.getByRole('button', { name: '공학용 계산기 상세 보기', exact: true }).click();
+  await page.getByRole('button', { name: '이미지 관리', exact: true }).click();
   const input = page.locator('.aw-image-editor input[type=file]').first();
   await input.setInputFiles({
     name: 'test.png',
@@ -179,7 +180,7 @@ test('N02 auto refresh preserves an unsaved image after focus leaves the input',
   });
   await page.locator('h1').click();
   await page.clock.fastForward(16000);
-  await expect(page.locator('[data-dirty="true"]')).toHaveCount(1);
+  await expect(page.locator('.aw-image-area[data-dirty="true"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: '이미지 저장', exact: true })).toBeEnabled();
   await shot(page, 'N02-draft');
 });
@@ -227,7 +228,7 @@ test('C03 client accepts exactly decimal 2 MB and rejects one byte more', async 
       await expect(page.getByRole('alert')).toHaveCount(0);
     } else {
       await expect(page.getByRole('alert')).toContainText('2 MB (2,000,000바이트)');
-      await expect(page.locator('[data-dirty="true"]')).toHaveCount(0);
+      await expect(page.locator('.aw-image-area[data-dirty="true"]')).toHaveCount(0);
     }
   }
   await shot(page, 'C03-client-boundary');

@@ -16,6 +16,9 @@ public class RentalAuthorizationStore {
     private final JdbcTemplate jdbc;
     public RentalAuthorizationStore(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    public boolean activeGrantUser(UUID codeId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from rental_codes c join users u on u.user_id=c.user_id where c.rental_code_id=? and u.deleted_at is null)",Boolean.class,codeId));
+    }
     public void lockIssuance() {
         jdbc.execute("select pg_advisory_xact_lock(20261014, 13)");
     }
@@ -50,6 +53,11 @@ public class RentalAuthorizationStore {
     public Optional<Code> lockCodeByHash(String hash) {
         return jdbc.query("select * from rental_codes where code_hash = ? for update",
                 (rs, n) -> code(rs), hash).stream().findFirst();
+    }
+
+    /** Match issuance/deletion lock order: user before code. */
+    public void lockCodeUser(UUID id) {
+        jdbc.queryForList("select u.user_id from users u join rental_codes c on c.user_id=u.user_id where c.rental_code_id=? for update of u", Long.class, id);
     }
 
     public Optional<Code> lockCode(UUID id) {

@@ -1,5 +1,13 @@
 import { ItemPicture } from '../shared/ItemPicture';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
@@ -26,6 +34,7 @@ import { loadAdminData, type AdminData, type AdminRecord } from './adminQueries'
 import { adminApi } from './adminApi';
 import { ItemEditor, StatusEditor, DeleteItem, TagEditor } from './AdminActions';
 import { AccountManagement } from './AccountManagement';
+import { DeleteUser } from './DeleteUser';
 import { ImageEditor } from './ImageEditor';
 import { allPages } from '../shared/http';
 import { parseItem } from '../shared/catalogHttp';
@@ -35,12 +44,12 @@ import { EcoBrand } from '../shared/EcoBrand';
 import { useMediaQuery } from '../shared/useMediaQuery';
 
 export const itemLabels: Record<string, string> = {
-  pending: '태그 등록 대기',
+  pending: '태그 미등록',
   available: '대여 가능',
   rented: '대여 중',
   inspection: '점검 중',
   repair: '수리 중',
-  TAG_PENDING: '태그 등록 대기',
+  TAG_PENDING: '태그 미등록',
   AVAILABLE: '대여 가능',
   RENTED: '대여 중',
   INSPECTION: '점검 중',
@@ -118,13 +127,15 @@ export default function AdminWeb() {
   const [data, setData] = useState<AdminData>();
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(true);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
   const [notice, setNotice] = useState('');
   const [generation, setGeneration] = useState(0);
   const seq = useRef(0),
     identity = useRef(''),
     active = useRef(true);
   const controller = useRef<AbortController | null>(null);
-  const clear = (e?: unknown) => {
+  const clear = useCallback((e?: unknown) => {
     seq.current++;
     controller.current?.abort();
     identity.current = '';
@@ -132,14 +143,17 @@ export default function AdminWeb() {
     setError(e);
     setBusy(false);
     setGeneration((v) => v + 1);
-  };
-  const deny = (e: unknown) => {
-    if (e instanceof ServiceError && ['AUTH', 'FORBIDDEN'].includes(e.code)) {
-      clear(e);
-      return true;
-    }
-    return false;
-  };
+  }, []);
+  const deny = useCallback(
+    (e: unknown) => {
+      if (e instanceof ServiceError && ['AUTH', 'FORBIDDEN'].includes(e.code)) {
+        clear(e);
+        return true;
+      }
+      return false;
+    },
+    [clear],
+  );
   async function load(message = '') {
     const run = ++seq.current;
     controller.current?.abort();
@@ -148,7 +162,6 @@ export default function AdminWeb() {
     const timer = setTimeout(() => ctrl.abort(), 60000);
     setBusy(true);
     setError(undefined);
-    setData(undefined);
     setNotice(message);
     try {
       const result = await loadAdminData(ctrl.signal);
@@ -158,6 +171,7 @@ export default function AdminWeb() {
         void load();
         return;
       }
+      if (identity.current && identity.current !== result.operatorId) setGeneration((v) => v + 1);
       identity.current = result.operatorId;
       setData(result);
     } catch (e) {
@@ -195,7 +209,7 @@ export default function AdminWeb() {
       } catch (e) {
         if (active.current && run === seq.current) {
           if (!deny(e)) {
-            clear(e);
+            setError(e);
           }
         }
       } finally {
@@ -214,8 +228,11 @@ export default function AdminWeb() {
     };
   }, []);
   useEffect(() => {
+    let refreshing = false;
     const timer = setInterval(async () => {
       if (
+        refreshing ||
+        busyRef.current ||
         !identity.current ||
         document.visibilityState !== 'visible' ||
         document.querySelector('dialog[open]') ||
@@ -223,19 +240,27 @@ export default function AdminWeb() {
         document.activeElement?.matches('input,textarea,select')
       )
         return;
+      refreshing = true;
       const run = seq.current;
       try {
         const fresh = await loadAdminData(AbortSignal.timeout(15000));
-        if (active.current && run === seq.current && fresh.operatorId === identity.current)
+        if (active.current && run === seq.current && fresh.operatorId === identity.current) {
           setData(fresh);
+          setError(undefined);
+        }
       } catch (e) {
         if (active.current && run === seq.current) deny(e);
+      } finally {
+        refreshing = false;
       }
     }, 15000);
     return () => clearInterval(timer);
   }, []);
   const currentSeq = seq.current;
-  const report = (e: unknown) => (currentSeq === seq.current ? deny(e) : true);
+  const report = useCallback(
+    (e: unknown) => (currentSeq === seq.current ? deny(e) : true),
+    [currentSeq, deny],
+  );
   const reload = (message = '') => {
     if (currentSeq === seq.current) void load(message);
   };
@@ -298,6 +323,7 @@ export default function AdminWeb() {
   return (
     <Access.Provider value={report}>
       <Workspace
+        error={error}
         key={generation + ':' + data.operatorId}
         data={data}
         notice={notice}
@@ -319,12 +345,14 @@ export default function AdminWeb() {
   );
 }
 function Workspace({
+  error,
   data,
   notice,
   reload,
   logout,
 }: {
   data: AdminData;
+  error?: unknown;
   notice: string;
   reload: (message?: string) => void;
   logout: () => Promise<void>;
@@ -360,7 +388,7 @@ function Workspace({
     returnFocus = useRef<HTMLElement | null>(null),
     restoreY = useRef(0);
   const accessError = useAdminError();
-  const searchKey = JSON.stringify([section, q, kind, filter, data.loadedAt]);
+  const searchKey = JSON.stringify([section, q, kind, filter]);
   const reuseCatalog = itemView && section !== 'tags' && !q.trim() && !kind && !filter;
   const [serverItems, setServerItems] = useState<{ key: string; items: Item[]; error?: unknown }>();
   useEffect(() => {
@@ -399,7 +427,7 @@ function Workspace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchKey, itemView, reuseCatalog, accessError]);
+  }, [searchKey, data.loadedAt, itemView, reuseCatalog, accessError]);
   const searching = itemView && !reuseCatalog && serverItems?.key !== searchKey;
   const searchError =
     !reuseCatalog && serverItems?.key === searchKey ? serverItems.error : undefined;
@@ -595,6 +623,7 @@ function Workspace({
             )}
           </div>
         </header>
+        <Failure error={error} retry={() => reload()} />
         {notice && (
           <div className="aw-notice" role="status">
             {notice.replace('최신 목록을 확인하고 있어요.', '목록을 갱신했어요.')}
@@ -612,10 +641,19 @@ function Workspace({
                   ['', '전체 물품'],
                   ['available', '대여 가능'],
                   ['rented', '대여 중'],
-                  ['pending', '태그 등록 대기'],
+                  ['pending', '태그 미등록'],
                   ['maintenance', '점검·수리'],
                 ].map(([v, label]) => (
-                  <button key={v} aria-pressed={v === filter} onClick={() => update('status', v)}>
+                  <button
+                    key={v}
+                    style={{
+                      color: v
+                        ? `var(--tb-state-${v === 'maintenance' ? 'inspection' : v})`
+                        : undefined,
+                    }}
+                    aria-pressed={v === filter}
+                    onClick={() => update('status', v)}
+                  >
                     <span>{label}</span>
                     <strong>
                       {
@@ -752,11 +790,11 @@ function Workspace({
                   )}
                   {userView && (
                     <select
-                      aria-label="권한"
+                      aria-label="역할"
                       value={filter}
                       onChange={(e) => update('status', e.target.value)}
                     >
-                      <option value="">전체 권한</option>
+                      <option value="">전체 역할</option>
                       <option value="USER">일반 사용자</option>
                       <option value="ADMIN">관리자</option>
                     </select>
@@ -797,7 +835,7 @@ function Workspace({
                           <th>{userView ? '사용자' : '물품'}</th>
                           <th>ID</th>
                           <th>{itemView ? '종류' : userView ? '직업' : '사용자'}</th>
-                          <th>{userView ? '권한' : '상태'}</th>
+                          <th>{userView ? '역할' : '상태'}</th>
                           {!itemView && !userView && (
                             <>
                               <th>대여일</th>
@@ -841,7 +879,7 @@ function Workspace({
                                   <td data-label={userView ? '직업' : '사용자'}>
                                     {r.detail || '미입력'}
                                   </td>
-                                  <td data-label={userView ? '권한' : '상태'}>
+                                  <td data-label={userView ? '역할' : '상태'}>
                                     <Badge value={r.status} />
                                     {r.status === 'RETURNED' && r.overdue && (
                                       <small className="aw-overdue-note">연체 반납</small>
@@ -918,6 +956,18 @@ function Workspace({
                               ['직업', selectedRecord.detail || '미입력'],
                             ]}
                           />
+                          {data.adminNumber === '000' && selectedRecord.status === 'USER' && (
+                            <DeleteUser
+                              user={selectedRecord}
+                              active={data.rentals.some(
+                                (r) => r.userId === selectedRecord.id && r.status !== 'RETURNED',
+                              )}
+                              saved={() => {
+                                close();
+                                saved('사용자 계정을 삭제했습니다.');
+                              }}
+                            />
+                          )}
                           <h3>관련 대여 내역</h3>
                           <RecordLinks
                             rows={data.rentals.filter((r) => r.userId === selectedRecord.id)}
@@ -1008,13 +1058,9 @@ function Overview({ data }: { data: AdminData }) {
     .sort((a, b) => Date.parse(b.rentedAt!) - Date.parse(a.rentedAt!))
     .slice(0, 5);
   const states = ['AVAILABLE', 'RENTED', 'INSPECTION', 'REPAIR', 'TAG_PENDING'];
-  const stateColors = [
-    'var(--tb-forest-primary)',
-    'var(--tb-soft-sage)',
-    'var(--tb-maintenance-bg)',
-    'var(--tb-danger-bg)',
-    'var(--tb-sand-beige)',
-  ];
+  const stateColors = states.map(
+    (status) => `var(--tb-state-${status.toLowerCase().replace('tag_pending', 'pending')})`,
+  );
   let angle = 0;
   const segments = states.map((status, index) => {
     const start = angle;
@@ -1025,24 +1071,6 @@ function Overview({ data }: { data: AdminData }) {
   });
   return (
     <>
-      <nav className="eco-quick-links" aria-label="관리 바로가기">
-        <Link to="/admin/items">
-          <Box />
-          물품 관리
-        </Link>
-        <Link to="/admin/rentals">
-          <ClipboardList />
-          대여 내역
-        </Link>
-        <Link to="/admin/users">
-          <Users />
-          회원 관리
-        </Link>
-        <Link to="/admin/inventory">
-          <Radio />
-          물품 상태
-        </Link>
-      </nav>
       <section className="aw-stats fg-operating-stats" aria-label="운영 수량">
         {[
           ['전체 물품', data.items.length, '/admin/items'],
@@ -1057,7 +1085,11 @@ function Overview({ data }: { data: AdminData }) {
           <Link key={String(label)} to={String(href)}>
             <div>
               <span>{label}</span>
-              <strong>
+              <strong
+                style={{
+                  color: stateColors[states.findIndex((status) => itemLabels[status] === label)],
+                }}
+              >
                 {count}
                 <small>개</small>
               </strong>
@@ -1254,7 +1286,6 @@ function ItemDetail({
   const report = useAdminError();
   useEffect(() => {
     let alive = true;
-    setItem(undefined);
     setError(undefined);
     adminApi
       .getItem(id)
@@ -1271,15 +1302,19 @@ function ItemDetail({
   return (
     <aside className="aw-card aw-detail" aria-label="물품 상세">
       <DetailHeader title={tags ? '태그 연결' : '물품 상세'} close={close} />
-      {error ? (
-        <Failure error={error} retry={() => setAttempt((v) => v + 1)} />
-      ) : !item ? (
+      {!!error && <Failure error={error} retry={() => setAttempt((v) => v + 1)} />}
+      {!item ? (
         <p role="status">물품과 현재 태그를 확인하고 있어요…</p>
       ) : (
         <>
-          <div className="aw-item-art">
-            <ItemPicture src={item.image} alt={item.label} />
-          </div>
+          <ImageEditor
+            key={item.id}
+            item={item}
+            saved={() => {
+              setAttempt((v) => v + 1);
+              saved();
+            }}
+          />
           <Badge value={item.status} />
           <h3>{item.name}</h3>
           <Fields
@@ -1289,7 +1324,6 @@ function ItemDetail({
               ['태그 UID', item.tag || '태그 미등록'],
             ]}
           />
-          <ImageEditor key={item.id} item={item} saved={saved} />
           <TagEditor item={item} saved={saved} />
           {tags ? (
             <p>태그 등록은 위에서 진행해 주세요.</p>

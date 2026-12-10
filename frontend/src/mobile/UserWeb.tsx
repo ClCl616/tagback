@@ -199,6 +199,7 @@ function Pill({ tone = 'blue', children }: { tone?: string; children: ReactNode 
 type CodeState = { code?: Code; busy: boolean; error?: unknown; issue: () => Promise<void> };
 const CodeContext = createContext<CodeState>({ busy: false, issue: async () => {} });
 function CodeProvider({ children }: { children: ReactNode }) {
+  const mobile = useMobileExperience();
   const { token, epoch } = useAuth();
   const [state, setState] = useState<{ code?: Code; busy: boolean; error?: unknown }>({
     busy: true,
@@ -206,7 +207,7 @@ function CodeProvider({ children }: { children: ReactNode }) {
   const initial = useRef<{ epoch: number; promise: Promise<Code> } | undefined>(undefined);
   const refresh = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
-    if (!token) {
+    if (!token || !mobile) {
       setState({ busy: false });
       return;
     }
@@ -243,7 +244,7 @@ function CodeProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       window.removeEventListener('focus', focus);
     };
-  }, [token, epoch]);
+  }, [token, epoch, mobile]);
   return (
     <CodeContext.Provider value={{ ...state, issue: () => refresh.current() }}>
       {children}
@@ -304,7 +305,8 @@ function Layout() {
   const mobile = useMobileExperience();
   const location = useLocation();
   const navigationType = useNavigationType();
-  const authScreen = /^\/mobile\/(login|signup|recover|change-phone)/.test(location.pathname);
+  const authScreen = /^\/mobile\/signup/.test(location.pathname);
+  const [loginOpen, setLoginOpen] = useState(false);
   // Opening item details must preserve the mounted catalogue and its scroll position.
   const viewKey = location.pathname;
   const main = useRef<HTMLElement>(null);
@@ -376,7 +378,22 @@ function Layout() {
     return () => observer.disconnect();
   }, [viewKey]);
   return (
-    <div className={`uw-layout ${authScreen ? 'uw-auth-layout' : ''}`}>
+    <div
+      className={`uw-layout ${authScreen ? 'uw-auth-layout' : ''}`}
+      onClickCapture={(event) => {
+        const anchor = (event.target as HTMLElement).closest('a');
+        const path = anchor?.getAttribute('href');
+        if (
+          !token &&
+          path &&
+          /^\/mobile\/(login|rentals|history|code|account)(?:[/?]|$)/.test(path)
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          setLoginOpen(true);
+        }
+      }}
+    >
       <a className="uw-skip" href="#user-main">
         본문 바로가기
       </a>
@@ -396,6 +413,11 @@ function Layout() {
                 ))}
               </nav>
             )}
+            {!mobile && (
+              <button className="secondary" onClick={() => setLoginOpen(true)}>
+                로그인
+              </button>
+            )}
             {mobile && (
               <Link className="uw-account-link" to="/mobile/account" aria-label="내 계정">
                 <UserRound size={22} />
@@ -406,7 +428,7 @@ function Layout() {
         )}
         <main
           id="user-main"
-          className={`uw-main uw-view-${location.pathname.split('/')[2] || 'home'}`}
+          className={`uw-main uw-view-${!token && /\/mobile\/(login|recover|code|account|rentals|history)/.test(location.pathname) ? 'items' : location.pathname.split('/')[2] || 'home'}`}
           ref={main}
           onScrollCapture={() => remember()}
           onClickCapture={(event) => {
@@ -417,6 +439,7 @@ function Layout() {
           <Outlet />
         </main>
       </div>
+      {loginOpen && <LoginOverlay close={() => setLoginOpen(false)} />}
       {!authScreen && mobile && (
         <nav className="uw-bottom-nav" aria-label="모바일 메뉴">
           {menu
@@ -481,7 +504,7 @@ const itemState: Record<string, string> = {
   rented: '대여 중',
   inspection: '점검 중',
   repair: '수리 중',
-  pending: '태그 등록 대기',
+  pending: '태그 미등록',
 };
 function CatalogPage() {
   const mobile = useMobileExperience();
@@ -613,7 +636,7 @@ function CatalogPage() {
                       <ItemPicture src={k.image} alt={k.name || k.label} />
                     </div>
                     <h2>{k.name}</h2>
-                    <Pill tone={available ? 'green' : 'gray'}>{itemState[k.status]}</Pill>
+                    <Pill tone={k.status}>{itemState[k.status]}</Pill>
                     <span className="eco-item-location">
                       <MapPin size={15} />
                       {r.data?.stations[0]?.name}
@@ -663,7 +686,7 @@ function ItemDetails({
       <div className="uw-detail-information">
         <span className="uw-category">{kind?.category || '물품'}</span>
         <h2>{item.label}</h2>
-        <Pill tone={item.status === 'available' ? 'green' : 'gray'}>{itemState[item.status]}</Pill>
+        <Pill tone={item.status}>{itemState[item.status]}</Pill>
         {kind?.description && <p className="uw-detail-description">{kind.description}</p>}
         <dl className="uw-facts">
           <div>
@@ -875,7 +898,7 @@ function RentalsPage({ history = false }: { history?: boolean }) {
           <div>
             <span>
               <ClipboardList aria-hidden="true" />
-              미반납
+              대여 중
             </span>
             <strong>{all.length}건</strong>
           </div>
@@ -1096,6 +1119,84 @@ function AccountPage() {
     </div>
   );
 }
+function LoginOverlay({ close }: { close: () => void }) {
+  const { token, setToken } = useAuth();
+  const mobile = useMobileExperience();
+  const ref = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef(document.activeElement as HTMLElement);
+  useEffect(() => {
+    const opener = openerRef.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ref.current?.showModal();
+    return () => {
+      ref.current?.close();
+      document.body.style.overflow = overflow;
+      queueMicrotask(() => {
+        if (opener?.isConnected) opener.focus({ preventScroll: true });
+      });
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label="로그인"
+      className={'uw-login-overlay ' + (mobile ? 'is-sheet' : 'is-modal')}
+      onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        close();
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Tab' || (e.target as HTMLElement).closest('dialog') !== e.currentTarget)
+          return;
+        const nodes = Array.from(
+          e.currentTarget.querySelectorAll<HTMLElement>(
+            'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled)',
+          ),
+        );
+        const first = nodes[0],
+          last = nodes.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }}
+    >
+      <button
+        type="button"
+        className="uw-login-close secondary"
+        aria-label="로그인 닫기"
+        onClick={close}
+      >
+        <X />
+      </button>
+      <UserBrand />
+      <AuthFlow
+        onBrowse={close}
+        mode="access"
+        token={token}
+        onLogin={(value) => {
+          setToken(value);
+          close();
+        }}
+        onClear={() => setToken('')}
+      />
+    </dialog>
+  );
+}
+function LoginRoute() {
+  const nav = useNavigate();
+  return (
+    <>
+      <CatalogPage />
+      <LoginOverlay close={() => nav('/mobile/items', { replace: true })} />
+    </>
+  );
+}
 function AuthPage({ mode = 'access' }: { mode?: 'access' | 'signup' }) {
   const { token, setToken } = useAuth();
   return (
@@ -1111,12 +1212,7 @@ function AuthPage({ mode = 'access' }: { mode?: 'access' | 'signup' }) {
 }
 function Protected({ children }: { children: ReactNode }) {
   const { token, epoch } = useAuth();
-  const loc = useLocation();
-  return token ? (
-    <Fragment key={epoch}>{children}</Fragment>
-  ) : (
-    <Navigate to={`/mobile/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
-  );
+  return token ? <Fragment key={epoch}>{children}</Fragment> : <LoginRoute />;
 }
 
 function MobileUserWeb() {
@@ -1221,7 +1317,7 @@ function MobileUserWeb() {
                 <Route index element={<Navigate to="/mobile/items" replace />} />
                 <Route path="items" element={<CatalogPage />} />
                 <Route path="items/:id" element={<LegacyItemDetail />} />
-                <Route path="login" element={<AuthPage key="login" />} />
+                <Route path="login" element={<LoginRoute />} />
                 <Route path="signup" element={<AuthPage key="signup" mode="signup" />} />
                 <Route path="recover" element={<Navigate to="/mobile/login" replace />} />
                 <Route path="change-phone" element={<Navigate to="/mobile/login" replace />} />
@@ -1285,7 +1381,8 @@ function MobileUserWeb() {
 
 export default function UserWeb() {
   const mobile = useMobileExperience();
-  if (mobile) return <MobileUserWeb />;
+  const location = useLocation();
+  if (mobile || /^\/mobile\/signup/.test(location.pathname)) return <MobileUserWeb />;
   return (
     <div className="user-web eco-public" data-tb-profile="user-pc">
       <Routes>
@@ -1293,6 +1390,7 @@ export default function UserWeb() {
           <Route index element={<Navigate to="/mobile/items" replace />} />
           <Route path="items" element={<CatalogPage />} />
           <Route path="items/:id" element={<LegacyItemDetail />} />
+          <Route path="login" element={<LoginRoute />} />
           <Route path="*" element={<Navigate to="/mobile/items" replace />} />
         </Route>
       </Routes>

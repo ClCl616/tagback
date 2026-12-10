@@ -1,3 +1,5 @@
+> **2026-12-10 UAT 2차 승인:** [변경 명세](uat-round-02-spec.md)를 우선 적용합니다. PC 로그인 Modal·별도 콜백, 모바일 Bottom Sheet, 대표 관리자의 일반 사용자 논리 삭제·동일 카카오 신규 가입을 승인했습니다. 기존 PC 개인 대여/코드 제한, Refined Eco 에셋·NFC·거래 보호는 유지합니다. [검증 결과](audit/uat-round-02-fixes.md) 참조. 아래 기록은 당시 이력입니다.
+
 # 카카오 OAuth 인증 전환
 
 2026-11-27 · 구현 기준 `origin/codex/ui-ux-refinement`의 `301d538` · 별도 `codex/kakao-oauth` 브랜치.

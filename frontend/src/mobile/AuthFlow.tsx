@@ -18,11 +18,13 @@ export default function AuthFlow({
   token,
   onLogin,
   onClear,
+  onBrowse,
 }: {
   mode: 'access' | 'signup';
   token: string;
   onLogin: (value: string) => void;
   onClear: () => void;
+  onBrowse?: () => void;
 }) {
   const nav = useNavigate();
   const [params] = useSearchParams();
@@ -106,13 +108,7 @@ export default function AuthFlow({
   if (loading) return <Loading />;
   return (
     <section className="auth-flow uw-access-pass">
-      <h1>
-        {existing
-          ? '로그인을 이어가세요'
-          : profile
-            ? '가입 정보를 확인해 주세요'
-            : '카카오로 시작하세요'}
-      </h1>
+      <h1>{existing ? '로그인을 이어가세요' : profile ? '가입 정보를 확인해 주세요' : '로그인'}</h1>
       {params.get('oauth') && (
         <p role="status">
           {params.get('oauth') === 'cancelled'
@@ -184,7 +180,6 @@ export default function AuthFlow({
         </form>
       ) : (
         <>
-          <p>처음 이용한다면 카카오 로그인 후 닉네임과 직업만 확인하면 돼요.</p>
           <button className="primary full kakao-login" disabled={busy} onClick={() => void start()}>
             {busy ? '연결 중…' : '카카오 로그인'}
           </button>
@@ -194,7 +189,7 @@ export default function AuthFlow({
         </>
       )}
       <ErrorBox error={error} />
-      <Link className="text-link" to="/mobile/items">
+      <Link className="text-link" to="/mobile/items" onClick={onBrowse}>
         물품 둘러보기
       </Link>
     </section>

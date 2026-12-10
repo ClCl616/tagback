@@ -94,9 +94,9 @@ export function MobileGuide() {
               <X aria-hidden="true" />
             </button>
           </header>
-          <p>로그인 및 이용 코드 발급은 모바일에서 가능합니다.</p>
+          <p>이용 코드 발급은 모바일에서 가능합니다.</p>
           <img src={qr} width="232" height="232" alt="모바일 접속 QR코드" />
-          <a href={MOBILE_URL}>{MOBILE_URL}</a>
+          <p>모바일에서 TagBack 홈페이지에 접속해 주세요.</p>
           <label>
             <input
               type="checkbox"

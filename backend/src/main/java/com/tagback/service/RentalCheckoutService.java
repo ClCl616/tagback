@@ -42,8 +42,9 @@ public class RentalCheckoutService {
      */
     @Transactional
     public CheckoutResult checkout(long authenticatedUserId, long itemId, long itemTypeId) {
-        var user = users.findById(authenticatedUserId)
+        var user = users.findByIdForUpdate(authenticatedUserId)
                 .orElseThrow(() -> new AuthException(AuthErrorCode.ACCOUNT_NOT_FOUND));
+        if (user.isDeleted()) throw new AuthException(AuthErrorCode.ACCOUNT_NOT_FOUND);
         var item = items.findForUpdate(itemId).orElseThrow(ItemException::itemNotFound);
         if (item.getItemType().getId() != itemTypeId) throw RentalException.itemTypeMismatch();
         if (rentals.existsByItem_IdAndReturnedAtIsNull(itemId)) throw RentalException.activeRental();

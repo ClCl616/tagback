@@ -75,9 +75,7 @@ test('web creates pending item without a reader or UID field', async ({ page }) 
   expect(state.creates).toBe(1);
   expect(state.attaches).toBe(0);
   await page.getByRole('button', { name: '새 우산 상세 보기' }).click();
-  await expect(page.getByRole('complementary', { name: '물품 상세' })).toContainText(
-    '태그 등록 대기',
-  );
+  await expect(page.getByRole('complementary', { name: '물품 상세' })).toContainText('태그 미등록');
   await page.getByRole('button', { name: '물품 정보 수정' }).click();
   await expect(page.getByRole('region', { name: '물품 수정' })).toContainText('키오스크');
   await expect(page.getByLabel('NFC 태그 UID')).toHaveCount(0);
@@ -104,7 +102,9 @@ test('lost create response blocks resubmission and refresh failure does not repe
   await dialog.getByLabel('물품 종류', { exact: true }).selectOption('1');
   state.failRefresh = true;
   await dialog.getByRole('button', { name: '등록하기' }).click();
-  await expect(page.getByRole('status').filter({ hasText: '태그 등록 대기로 저장' })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: '태그 미등록 상태로 저장' }),
+  ).toBeVisible();
   await expect(page.getByRole('alert')).toBeVisible();
   state.failRefresh = false;
   await page.getByRole('button', { name: '다시 시도' }).click();

@@ -121,7 +121,7 @@ test('expired session clears displayed data and retry recovers', async ({ page }
   await page.route('**/api/v1/admin/users?**', (route) => route.fulfill({ status: 401, json: {} }));
   await page.getByRole('button', { name: '새로고침', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('로그인이 필요');
-  await expect(page.getByRole('table').first()).toHaveCount(0);
+  await expect(page.getByRole('table')).toHaveCount(0); // Authentication failure must clear data.
   await page.unroute('**/api/v1/admin/users?**');
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(page.getByText('검색 결과 1건 / 전체 1건')).toBeVisible();
@@ -153,5 +153,5 @@ test('partial responses are rejected and narrow layout stays within viewport', a
   );
   await page.getByRole('button', { name: '새로고침', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('조회 결과를 확인하지 못했습니다');
-  await expect(page.getByRole('table').first()).toHaveCount(0);
+  await expect(page.getByRole('table').first()).toBeVisible(); // Keep the last validated data during refresh errors.
 });

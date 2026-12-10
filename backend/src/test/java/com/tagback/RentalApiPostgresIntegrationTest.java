@@ -556,6 +556,34 @@ class RentalApiPostgresIntegrationTest {
         assertEquals(1, count("rentals"));
     }
 
+    @Test void concurrentCodeRotationAndCheckoutKeepBothTransactionsConsistent() throws Exception {
+        String token=verify(issue(member));
+        var results=race(() -> perform(token,key(),body(itemId)).andReturn(),
+            () -> mvc.perform(post("/api/v1/rental-codes").cookie(member).contentType("application/json").content("{}")).andReturn());
+        assertEquals(201,results.getFirst().getResponse().getStatus());
+        assertEquals(200,results.getLast().getResponse().getStatus());
+        assertEquals(1,count("rentals"));
+    }
+
+    @Autowired com.tagback.service.UserDeletionService deletion;
+    @Test void concurrentDeletionAndCheckoutHaveOnlyOneWinner() throws Exception {
+        String token=verify(issue(member));
+        UUID adminId=UUID.randomUUID();
+        jdbc.update("insert into admin_sessions(session_id,token_hash,channel,password_version,created_at,expires_at) values (?,?,'WEB','test',now(),now()+interval '1 hour')",adminId,secrets.tokenHash(UUID.randomUUID().toString()));
+        var admin=new com.tagback.config.AdminPrincipal(adminId,"WEB",NOW.plusSeconds(3600));
+        var start=new CountDownLatch(1);
+        try(var pool=Executors.newFixedThreadPool(2)) {
+            var checkout=pool.submit(()->{start.await();return perform(token,key(),body(itemId)).andReturn().getResponse().getStatus();});
+            var remove=pool.submit(()->{start.await();try{deletion.delete(userId,admin);return true;}catch(com.tagback.exception.AuthException e){assertEquals(com.tagback.exception.AuthErrorCode.USER_DELETE_CONFLICT,e.code());return false;}});
+            start.countDown();int status=checkout.get(15,TimeUnit.SECONDS);boolean removed=remove.get(15,TimeUnit.SECONDS);
+            if(removed){assertTrue(status>=400&&status<500);assertEquals(0,count("rentals"));}
+            else {assertEquals(201,status);assertEquals(1,count("rentals"));}
+        } finally {
+            jdbc.update("delete from user_deletion_audit where user_id=?",userId);
+            jdbc.update("delete from admin_sessions where session_id=?",adminId);
+        }
+    }
+
     @Test void concurrentSameOperationCreatesOneRentalAndReturnsOneReplay() throws Exception {
         String token = verify(issue(member));
         String key = key();

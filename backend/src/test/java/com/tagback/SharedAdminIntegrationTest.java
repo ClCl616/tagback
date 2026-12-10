@@ -224,4 +224,33 @@ class SharedAdminIntegrationTest {
         cookie=web();jdbc.update("update admin_sessions set password_version='old'");
         mvc.perform(get("/api/v1/admin/users").cookie(cookie)).andExpect(status().isUnauthorized());
     }
+
+    @Test void representativeDeletesOnlyEligibleUsersAndPreservesHistory() throws Exception {
+        Cookie owner=web();
+        long user=jdbc.queryForObject("insert into users(kakao_user_id,name,occupation,role) values (551,'UAT user','학생','USER') returning user_id",Long.class);
+        long protectedId=jdbc.queryForObject("insert into users(kakao_user_id,name,role) values (552,'protected','ADMIN') returning user_id",Long.class);
+        mvc.perform(delete("/api/v1/admin/users/"+user)).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner).header("Origin","https://untrusted.invalid")).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/users/"+protectedId).cookie(owner)).andExpect(status().isForbidden());
+        long thing=item(owner);
+        jdbc.update("insert into rentals(user_id,item_id,rented_at,due_at) values (?,?,now(),now()+interval '1 day')",user,thing);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isConflict());
+        jdbc.update("update rentals set due_at=now()-interval '1 day' where user_id=?",user);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isConflict());
+        jdbc.update("update rentals set returned_at=now(),status='RETURNED' where user_id=?",user);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isNoContent());
+        assertEquals(1,jdbc.queryForObject("select count(*) from rentals where user_id=?",Integer.class,user));
+        assertEquals(1,jdbc.queryForObject("select count(*) from user_deletion_audit where user_id=?",Integer.class,user));
+        mvc.perform(get("/api/v1/admin/users").cookie(owner)).andExpect(jsonPath("$.totalElements").value(1));
+    }
+    @Test void ordinaryAndKioskAdminsCannotDeleteUsers() throws Exception {
+        Cookie owner=web();
+        long user=jdbc.queryForObject("insert into users(kakao_user_id,role) values (553,'USER') returning user_id",Long.class);
+        jdbc.update("insert into administrators(admin_number,name,password_hash,must_change_password) select '001','operator',password_hash,false from administrators where admin_number='000'");
+        jdbc.update("update admin_sessions set admin_number='001' where channel='WEB'");
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/users/"+user).header("Authorization","Bearer "+kiosk())).andExpect(result->assertTrue(result.getResponse().getStatus()==401||result.getResponse().getStatus()==403));
+        assertNull(jdbc.queryForObject("select deleted_at from users where user_id=?",java.sql.Timestamp.class,user));
+    }
 }

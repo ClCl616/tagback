@@ -61,7 +61,7 @@ class AdminQueryApiTest extends SharedAdminMvcSupport {
         when(user.getId()).thenReturn(7L);
         when(user.getName()).thenReturn("홍길동");
         when(user.getRole()).thenReturn(UserRole.USER);
-        when(users.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(user)));
+        when(users.findByDeletedAtIsNull(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(user)));
         mvc.perform(get("/api/v1/admin/users").cookie(cookie("admin")))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.users[0].userId").value("7"))
@@ -115,7 +115,7 @@ class AdminQueryApiTest extends SharedAdminMvcSupport {
     }
 
     @Test void emptyPagesAndPaginationBoundaries() throws Exception {
-        when(users.findAll(any(Pageable.class))).thenAnswer(inv -> Page.empty(inv.getArgument(0)));
+        when(users.findByDeletedAtIsNull(any(Pageable.class))).thenAnswer(inv -> Page.empty(inv.getArgument(0)));
         when(rentals.findAll(any(Pageable.class))).thenAnswer(inv -> Page.empty(inv.getArgument(0)));
         for (String path : List.of("/api/v1/admin/users", "/api/v1/admin/rentals")) {
             String field = path.endsWith("users") ? "users" : "rentals";

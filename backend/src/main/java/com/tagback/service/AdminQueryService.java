@@ -25,7 +25,7 @@ public class AdminQueryService {
 
     @Transactional(readOnly = true)
     public AdminQueryResponses.UserPage users(int page, int size) {
-        var result = users.findAll(pageRequest(page, size));
+        var result = users.findByDeletedAtIsNull(pageRequest(page, size));
         return new AdminQueryResponses.UserPage(result.map(AdminQueryResponses.UserSummary::from).getContent(),
                 page, size, result.getTotalElements(), result.getTotalPages());
     }

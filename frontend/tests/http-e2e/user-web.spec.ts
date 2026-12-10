@@ -51,7 +51,8 @@ test('guest login lands on catalog and code stays available through navigation',
   const state = await fixture(page);
   state.signedIn = false;
   await page.goto('/mobile/code');
-  await expect(page).toHaveURL(/login\?next=/);
+  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page.getByRole('dialog', { name: '로그인', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '카카오 로그인', exact: true }).click();
   await expect(page).toHaveURL(/\/mobile\/items$/);
   await page
@@ -147,7 +148,7 @@ test('approved screens and signup reflow without horizontal overflow from 320 to
       '/mobile/code',
     ]) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 }).last()).toBeVisible();
       await expect(page.locator('.loading')).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -208,7 +209,7 @@ test('mobile basic pages fit the viewport and lists scroll inside the frame', as
     ]) {
       await page.goto(path);
       await expect(page.locator('.loading')).toHaveCount(0);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 }).last()).toBeVisible();
       const dimensions = await page.locator('.uw-main').evaluate((el) => ({
         scroll: el.scrollHeight,
         client: el.clientHeight,
@@ -228,7 +229,10 @@ test('mobile basic pages fit the viewport and lists scroll inside the frame', as
   state.signedIn = false;
   for (const path of ['/mobile', '/mobile/login', '/mobile/signup', '/mobile/recover']) {
     await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.locator('dialog').evaluateAll(async (nodes) => {
+      await Promise.all(nodes.flatMap((e) => e.getAnimations()).map((a) => a.finished));
+    });
+    await expect(page.getByRole('heading', { level: 1 }).last()).toBeVisible();
     await expect(page.locator('.loading')).toHaveCount(0);
     expect(
       await page.locator('.uw-main').evaluate((el) => el.scrollHeight <= el.clientHeight + 1),

@@ -26,20 +26,23 @@ public class KakaoClient {
         this.config=config;this.json=json;this.http=http;
     }
     public record Identity(long id, String nickname) {}
-    public String authorize(String state, boolean switchAccount) {
-        config.requireConfigured();
+    public String redirectForOrigin(String origin) {return config.forOrigin(origin);}
+    public String authorize(String state, boolean switchAccount) { return authorize(state,switchAccount,config.redirectUri); }
+    public String authorize(String state, boolean switchAccount,String redirect) {
+        config.validateRedirect(redirect);
         return "https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=" + enc(config.clientId)
-                + "&redirect_uri=" + enc(config.redirectUri) + "&scope=profile_nickname&state=" + enc(state)
+                + "&redirect_uri=" + enc(redirect) + "&scope=profile_nickname&state=" + enc(state)
                 + (switchAccount ? "&prompt=login" : "");
     }
-    public Identity exchange(String code) {
-        config.requireConfigured();
+    public Identity exchange(String code) {return exchange(code,config.redirectUri);}
+    public Identity exchange(String code,String redirect) {
+        config.validateRedirect(redirect);
         if (code == null || code.isBlank() || code.length() > 2048) throw new AuthException(AuthErrorCode.OAUTH_INVALID);
         try {
             var request = HttpRequest.newBuilder(URI.create("https://kauth.kakao.com/oauth/token"))
                     .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/x-www-form-urlencoded")
                     .POST(HttpRequest.BodyPublishers.ofString("grant_type=authorization_code&client_id=" + enc(config.clientId)
-                            + "&client_secret=" + enc(config.clientSecret) + "&redirect_uri=" + enc(config.redirectUri)
+                            + "&client_secret=" + enc(config.clientSecret) + "&redirect_uri=" + enc(redirect)
                             + "&code=" + enc(code))).build();
             JsonNode tokens = send(request);
             String token = tokens.path("access_token").asText("");

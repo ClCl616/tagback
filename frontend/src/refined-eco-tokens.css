@@ -1,28 +1,34 @@
 :root {
-  --tb-forest-deep: #103D26;
+  --tb-state-available: var(--tb-available-text);
+  --tb-state-rented: var(--tb-rented-text);
+  --tb-state-inspection: var(--tb-maintenance-text);
+  --tb-state-repair: var(--tb-danger-text);
+  --tb-state-pending: var(--tb-text-secondary);
+  --tb-pending-bg: var(--tb-image-bg);
+  --tb-forest-deep: #103d26;
   --tb-forest-primary: #285638;
-  --tb-leaf-green: #7F9D53;
-  --tb-soft-sage: #DDE3CE;
-  --tb-warm-ivory: #F5F1E9;
-  --tb-warm-white: #FCFAF6;
-  --tb-sand-beige: #DDD0BB;
-  --tb-warm-border: #E3DED3;
+  --tb-leaf-green: #7f9d53;
+  --tb-soft-sage: #dde3ce;
+  --tb-warm-ivory: #f5f1e9;
+  --tb-warm-white: #fcfaf6;
+  --tb-sand-beige: #ddd0bb;
+  --tb-warm-border: #e3ded3;
   --tb-text-primary: #242822;
-  --tb-text-secondary: #62675D;
-  --tb-text-muted: #85897F;
-  --tb-image-bg: #EDE9DF;
-  --tb-available-bg: #E4EDCF;
-  --tb-available-text: #285B21;
-  --tb-rented-bg: #E0E7DA;
-  --tb-rented-text: #42634D;
-  --tb-maintenance-bg: #FAE9C5;
-  --tb-maintenance-text: #93610B;
-  --tb-danger-bg: #F5DAD6;
-  --tb-danger-text: #A52C24;
+  --tb-text-secondary: #62675d;
+  --tb-text-muted: #85897f;
+  --tb-image-bg: #ede9df;
+  --tb-available-bg: #e4edcf;
+  --tb-available-text: #285b21;
+  --tb-rented-bg: #e0e7da;
+  --tb-rented-text: #42634d;
+  --tb-maintenance-bg: #fae9c5;
+  --tb-maintenance-text: #93610b;
+  --tb-danger-bg: #f5dad6;
+  --tb-danger-text: #a52c24;
   --tb-font: Pretendard, system-ui, sans-serif;
   --tb-image-radius: 12px;
 }
-[data-tb-profile="user-pc"] {
+[data-tb-profile='user-pc'] {
   --tb-width: 1440px;
   --tb-height: 900px;
   --tb-gutter: 48px;
@@ -34,7 +40,7 @@
   --tb-body: 15px;
   --tb-icon: 20px;
 }
-[data-tb-profile="user-mobile"] {
+[data-tb-profile='user-mobile'] {
   --tb-width: 390px;
   --tb-height: 844px;
   --tb-gutter: 16px;
@@ -46,7 +52,7 @@
   --tb-body: 14px;
   --tb-icon: 24px;
 }
-[data-tb-profile="admin-pc"] {
+[data-tb-profile='admin-pc'] {
   --tb-width: 1440px;
   --tb-height: 900px;
   --tb-gutter: 24px;
@@ -58,7 +64,7 @@
   --tb-body: 14px;
   --tb-icon: 20px;
 }
-[data-tb-profile="admin-mobile"] {
+[data-tb-profile='admin-mobile'] {
   --tb-width: 390px;
   --tb-height: 844px;
   --tb-gutter: 16px;
@@ -70,7 +76,7 @@
   --tb-body: 14px;
   --tb-icon: 24px;
 }
-[data-tb-profile="kiosk"] {
+[data-tb-profile='kiosk'] {
   --tb-width: 1920px;
   --tb-height: 1080px;
   --tb-gutter: 64px;

@@ -7,7 +7,7 @@ import { adminApi } from './adminApi';
 import { Badge, Failure, itemLabels, useAdminError } from './AdminWeb';
 import { ImageSelection, saveItemImage } from './ImageSelection';
 
-function Dialog({
+export function Dialog({
   title,
   children,
   close,
@@ -163,7 +163,7 @@ export function ItemEditor({
               saved(
                 original
                   ? '물품 정보를 수정했습니다. 태그 변경은 키오스크에서 진행하세요.'
-                  : '태그 등록 대기로 저장했습니다. 키오스크에서 태그를 연결하면 대여할 수 있습니다.',
+                  : '태그 미등록 상태로 저장했습니다. 키오스크에서 태그를 연결하면 대여할 수 있습니다.',
               );
           });
         }}

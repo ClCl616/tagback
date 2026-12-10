@@ -4,7 +4,7 @@ import { loadAdminData, type AdminData } from './adminQueries';
 import './admin-records.css';
 const labels: Record<string, string> = {
   AVAILABLE: '대여 가능',
-  TAG_PENDING: '태그 등록 대기',
+  TAG_PENDING: '태그 미등록',
   RENTED: '대여 중',
   INSPECTION: '점검 중',
   REPAIR: '수리 중',
@@ -166,9 +166,9 @@ export default function AdminRecords({
                   />
                 </label>
                 <label>
-                  {tab === 'users' ? '권한' : '상태'}
+                  {tab === 'users' ? '역할' : '상태'}
                   <select
-                    aria-label={tab === 'users' ? '권한' : '상태'}
+                    aria-label={tab === 'users' ? '역할' : '상태'}
                     value={filter}
                     onChange={(e) => {
                       setFilter(e.target.value);
@@ -205,7 +205,7 @@ export default function AdminRecords({
                       <th>ID</th>
                       <th>{tab === 'users' ? '사용자명' : '물품명'}</th>
                       <th>{tab === 'users' ? '직업' : tab === 'items' ? '물품 종류' : '사용자'}</th>
-                      <th>{tab === 'users' ? '권한' : '상태'}</th>
+                      <th>{tab === 'users' ? '역할' : '상태'}</th>
                       {tab === 'rentals' && (
                         <>
                           <th>대여 시각</th>

@@ -154,6 +154,7 @@ for (const width of [1440, 390]) {
     });
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto('/admin/items?selected=101');
+    await page.getByRole('button', { name: '이미지 관리', exact: true }).click();
     await page.getByLabel('개별 이미지', { exact: true }).setInputFiles(photo);
     await expect(page.getByAltText('개별 이미지 미리보기')).toBeVisible();
     expect(writes).toEqual([]);
@@ -298,6 +299,7 @@ test('F04 edit retries only image and F09 keeps individual/type fallback indepen
   expect(patches).toBe(1);
   expect(puts).toBe(2);
   await expect(page.locator('.aw-item-art img')).toHaveAttribute('src', individual);
+  await page.getByRole('button', { name: '이미지 관리', exact: true }).click();
   await page.getByRole('button', { name: '개별 이미지 제거', exact: true }).click();
   await page.getByRole('button', { name: '제거 확인', exact: true }).click();
   await expect(page.locator('.aw-item-art img')).toHaveAttribute('src', typeImage);
@@ -322,6 +324,7 @@ test('image processing disables duplicate writes and cancelled selection sends n
     await route.fulfill({ status: 204 });
   });
   await page.goto('/admin/items?selected=101');
+  await page.getByRole('button', { name: '이미지 관리', exact: true }).click();
   await page.getByLabel('개별 이미지', { exact: true }).setInputFiles(photo);
   await page.getByRole('button', { name: '선택 취소' }).click();
   expect(calls).toBe(0);
