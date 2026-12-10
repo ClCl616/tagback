@@ -41,9 +41,15 @@ public class KakaoOAuthService {
     public Start start(String previousBrowser, String next, boolean switchAccount) {
         return start(previousBrowser,next,switchAccount,"internal");
     }
+    public Start startWithOrigin(String previousBrowser,String next,boolean switchAccount,String address,String origin) {
+        return startBound(previousBrowser,next,switchAccount,address,kakao.redirectForOrigin(origin));
+    }
     public Start start(String previousBrowser, String next, boolean switchAccount, String address) {
+        return startBound(previousBrowser,next,switchAccount,address,null);
+    }
+    private Start startBound(String previousBrowser,String next,boolean switchAccount,String address,String redirect) {
         String state=secrets.generateToken(), browser=secrets.generateToken();
-        String url=kakao.authorize(state, switchAccount); // Fail before storing anything if unconfigured.
+        String url=redirect==null?kakao.authorize(state, switchAccount):kakao.authorize(state,switchAccount,redirect); // Fail before storing anything if unconfigured.
         var window=clock.instant().truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
         boolean allowed=Boolean.TRUE.equals(tx.execute(status -> {
             db.update("delete from oauth_start_limits where window_at<?",stamp(window.minusSeconds(600)));
@@ -56,6 +62,7 @@ public class KakaoOAuthService {
         db.update("delete from oauth_attempts where expires_at < ?", stamp(clock.instant()));
         db.update("insert into oauth_attempts(state_hash,browser_hash,next_path,expires_at) values (?,?,?,?)",
                 secrets.tokenHash(state), secrets.tokenHash(browser), safeNext(next), stamp(clock.instant().plusSeconds(600)));
+        if(redirect!=null) db.update("update oauth_attempts set redirect_uri=? where state_hash=?",redirect,secrets.tokenHash(state));
         return new Start(url,browser);
     }
     private int countStart(String hash,Instant window) {
@@ -77,14 +84,15 @@ public class KakaoOAuthService {
                 secrets.tokenHash(state),secrets.tokenHash(browser),stamp(clock.instant()));
         if (claimed != 1) throw invalid();
         if (error != null || code == null) { invalidate(browser); throw invalid(); }
-        var identity=kakao.exchange(code);
+        String redirect=db.queryForObject("select redirect_uri from oauth_attempts where state_hash=?",String.class,secrets.tokenHash(state));
+        var identity=redirect==null?kakao.exchange(code):kakao.exchange(code,redirect);
         db.update("update oauth_attempts set kakao_user_id=?,nickname=? where state_hash=? and browser_hash=? and expires_at>?",
                 identity.id(),identity.nickname(),secrets.tokenHash(state),secrets.tokenHash(browser),stamp(clock.instant()));
         return pending(browser);
     }
     public Result pending(String browser) {
         var a=attempt(browser,false);
-        var ids=db.queryForList("select user_id from users where kakao_user_id=?",Long.class,a.kakaoId());
+        var ids=db.queryForList("select user_id from users where kakao_user_id=? and deleted_at is null",Long.class,a.kakaoId());
         return new Result(ids.isEmpty(),a.nickname(),a.next(),ids.isEmpty()?null:ids.getFirst().toString());
     }
     public Issued finish(String browser, String name, String occupation) {
@@ -92,7 +100,9 @@ public class KakaoOAuthService {
             var a=attempt(browser,true);
             // Serializes parallel first signups across different browsers; UNIQUE is the final invariant.
             db.queryForList("select pg_advisory_xact_lock(?)", a.kakaoId());
-            var ids=db.queryForList("select user_id from users where kakao_user_id=? for update",Long.class,a.kakaoId());
+            var ids=db.queryForList("select user_id from users where kakao_user_id=? and deleted_at is null for update",Long.class,a.kakaoId());
+            // Attempts started before deletion cannot recreate a deleted account.
+            if (Boolean.TRUE.equals(db.queryForObject("select exists(select 1 from users u join oauth_attempts a on a.kakao_user_id=u.kakao_user_id where a.state_hash=? and u.deleted_at >= a.created_at)",Boolean.class,a.state()))) throw invalid();
             if (!a.expires().isAfter(clock.instant())) throw invalid(); // Recheck after lock waits.
             long userId;
             if (ids.isEmpty()) {

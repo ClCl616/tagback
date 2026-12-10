@@ -24,6 +24,7 @@ public enum AuthErrorCode {
     VERIFICATION_CONSUMED(HttpStatus.CONFLICT, "이미 사용된 인증 결과입니다."),
     VERIFICATION_PURPOSE_MISMATCH(HttpStatus.FORBIDDEN, "인증 용도가 일치하지 않습니다."),
     PHONE_NUMBER_ALREADY_REGISTERED(HttpStatus.CONFLICT, "이미 등록된 전화번호입니다."),
+    USER_DELETE_CONFLICT(HttpStatus.CONFLICT, "미반납 물품이 있어 삭제할 수 없습니다."),
     ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "계정을 찾을 수 없습니다."),
     BROWSER_REGISTRATION_INVALID(HttpStatus.UNAUTHORIZED, "브라우저 등록이 유효하지 않습니다."),
     SESSION_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),

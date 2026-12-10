@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box } from 'lucide-react';
+import placeholder from '../assets/refined-eco/placeholders/item-placeholder.webp';
 import { kioskRequest } from '../kiosk-host/transport';
 export function ItemPicture({ src, alt = '' }: { src?: string; alt?: string }) {
   const [url, setUrl] = useState<string>();
@@ -30,6 +30,10 @@ export function ItemPicture({ src, alt = '' }: { src?: string; alt?: string }) {
   return url ? (
     <img src={url} alt={alt} onError={() => setUrl(undefined)} />
   ) : (
-    <Box size={64} aria-label={alt || undefined} />
+    <img
+      className="eco-placeholder"
+      src={placeholder}
+      alt={alt ? `${alt} · 등록된 이미지 없음` : ''}
+    />
   );
 }

@@ -41,7 +41,7 @@ public class RentalCodeService {
     private RentalResponses.Code issue(long authenticatedUserId, boolean rotate) {
         // Issuance serializes code-space reuse before user/code locks; checkout never acquires this lock.
         store.lockIssuance();
-        users.findByIdForUpdate(authenticatedUserId).orElseThrow(() -> new AuthException(AuthErrorCode.ACCOUNT_NOT_FOUND));
+        users.findByIdForUpdate(authenticatedUserId).filter(u -> !u.isDeleted()).orElseThrow(() -> new AuthException(AuthErrorCode.ACCOUNT_NOT_FOUND));
         var now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         store.releaseExpiredCodes(now);
         var active = store.activeCode(authenticatedUserId);
@@ -67,7 +67,7 @@ public class RentalCodeService {
         var stored = store.lockCodeByHash(codeHash(code)).orElseThrow(RentalException::codeInvalid);
         var now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         if (!stored.expiresAt().isAfter(now) || stored.consumedAt() != null) throw RentalException.codeInvalid();
-        var user = users.findById(stored.userId()).orElseThrow(RentalException::codeInvalid);
+        var user = users.findById(stored.userId()).filter(u -> !u.isDeleted()).orElseThrow(RentalException::codeInvalid);
         String token = secrets.generateToken();
         var grantExpiry=now.plusSeconds(180);
         store.insertGrant(UUID.randomUUID(), stored.id(), secrets.tokenHash(token), now, grantExpiry);
@@ -80,6 +80,7 @@ public class RentalCodeService {
         var grant = store.grantByHash(secrets.tokenHash(token)).orElseThrow(RentalException::grantInvalid);
         if (!grant.expiresAt().isAfter(clock.instant())) throw RentalException.grantExpired();
         // Consumed codes remain authentic for same-operation replay until the original expiry.
+        if (!store.activeGrantUser(grant.codeId())) throw RentalException.grantInvalid();
         return grant;
     }
 

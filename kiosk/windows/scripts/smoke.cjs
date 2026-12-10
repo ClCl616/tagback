@@ -79,7 +79,7 @@ async function main() {
     assert.deepEqual(security,{packaged:true,sandbox:true,contextIsolation:true,nodeIntegration:false,devToolsOpened:false});
     await expect(page.getByRole('button',{name:'연결·설정',exact:true})).toHaveCount(0);
     for(let i=0;i<5;i++) await page.locator('.kiosk-brand-button').click();
-    await expect(page.getByText('TagBack · 관리자 인증',{exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'관리자 로그인',exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'연결 설정',exact:true})).toHaveCount(0);
     const blocked=await page.evaluate(()=>window.tagbackKioskHost.request({version:2,requestId:crypto.randomUUID(),command:{action:'operator:action'}}).then(()=>false,()=>true));
     assert.equal(blocked,true);

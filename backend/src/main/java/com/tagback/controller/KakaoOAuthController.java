@@ -26,7 +26,7 @@ public class KakaoOAuthController {
     @PostMapping("/start") @PublicApi
     public ResponseEntity<?> start(@RequestBody StartRequest input,HttpServletRequest request) {
         origins.check(request);
-        var started=oauth.start(cookie(request,FLOW),input.next(),input.switchAccount(),request.getRemoteAddr());
+        var started=oauth.startWithOrigin(cookie(request,FLOW),input.next(),input.switchAccount(),request.getRemoteAddr(),request.getHeader("Origin"));
         sessions.logout(cookie(request,AuthCookies.SESSION_COOKIE));
         return response().header(HttpHeaders.SET_COOKIE,cookies.clearAll())
                 .header(HttpHeaders.SET_COOKIE,flowCookie(started.browser(),600)).body(Map.of("url",started.url()));

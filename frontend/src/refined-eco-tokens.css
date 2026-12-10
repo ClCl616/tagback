@@ -1,0 +1,90 @@
+:root {
+  --tb-state-available: var(--tb-available-text);
+  --tb-state-rented: var(--tb-rented-text);
+  --tb-state-inspection: var(--tb-maintenance-text);
+  --tb-state-repair: var(--tb-danger-text);
+  --tb-state-pending: var(--tb-text-secondary);
+  --tb-pending-bg: var(--tb-image-bg);
+  --tb-forest-deep: #103d26;
+  --tb-forest-primary: #285638;
+  --tb-leaf-green: #7f9d53;
+  --tb-soft-sage: #dde3ce;
+  --tb-warm-ivory: #f5f1e9;
+  --tb-warm-white: #fcfaf6;
+  --tb-sand-beige: #ddd0bb;
+  --tb-warm-border: #e3ded3;
+  --tb-text-primary: #242822;
+  --tb-text-secondary: #62675d;
+  --tb-text-muted: #85897f;
+  --tb-image-bg: #ede9df;
+  --tb-available-bg: #e4edcf;
+  --tb-available-text: #285b21;
+  --tb-rented-bg: #e0e7da;
+  --tb-rented-text: #42634d;
+  --tb-maintenance-bg: #fae9c5;
+  --tb-maintenance-text: #93610b;
+  --tb-danger-bg: #f5dad6;
+  --tb-danger-text: #a52c24;
+  --tb-font: Pretendard, system-ui, sans-serif;
+  --tb-image-radius: 12px;
+}
+[data-tb-profile='user-pc'] {
+  --tb-width: 1440px;
+  --tb-height: 900px;
+  --tb-gutter: 48px;
+  --tb-radius: 16px;
+  --tb-gap: 16px;
+  --tb-buttonHeight: 44px;
+  --tb-inputHeight: 44px;
+  --tb-heading: 32px;
+  --tb-body: 15px;
+  --tb-icon: 20px;
+}
+[data-tb-profile='user-mobile'] {
+  --tb-width: 390px;
+  --tb-height: 844px;
+  --tb-gutter: 16px;
+  --tb-radius: 16px;
+  --tb-gap: 12px;
+  --tb-buttonHeight: 48px;
+  --tb-inputHeight: 48px;
+  --tb-heading: 24px;
+  --tb-body: 14px;
+  --tb-icon: 24px;
+}
+[data-tb-profile='admin-pc'] {
+  --tb-width: 1440px;
+  --tb-height: 900px;
+  --tb-gutter: 24px;
+  --tb-radius: 12px;
+  --tb-gap: 16px;
+  --tb-buttonHeight: 40px;
+  --tb-inputHeight: 40px;
+  --tb-heading: 28px;
+  --tb-body: 14px;
+  --tb-icon: 20px;
+}
+[data-tb-profile='admin-mobile'] {
+  --tb-width: 390px;
+  --tb-height: 844px;
+  --tb-gutter: 16px;
+  --tb-radius: 16px;
+  --tb-gap: 12px;
+  --tb-buttonHeight: 48px;
+  --tb-inputHeight: 48px;
+  --tb-heading: 24px;
+  --tb-body: 14px;
+  --tb-icon: 24px;
+}
+[data-tb-profile='kiosk'] {
+  --tb-width: 1920px;
+  --tb-height: 1080px;
+  --tb-gutter: 64px;
+  --tb-radius: 28px;
+  --tb-gap: 24px;
+  --tb-buttonHeight: 88px;
+  --tb-inputHeight: 80px;
+  --tb-heading: 44px;
+  --tb-body: 24px;
+  --tb-icon: 40px;
+}

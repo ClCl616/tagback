@@ -112,23 +112,9 @@ function adminRoute(path, method, body) {
     (query && !/^[A-Za-z0-9_%=&+.,~-]*$/.test(query))
   )
     return false;
-  const read =
-    /^\/api\/(?:v1\/(?:items(?:\/[1-9][0-9]*)?|item-types|admin\/(?:auth\/session|accounts|access-log|items|users(?:\/[1-9][0-9]*(?:\/rentals)?)?|rentals(?:\/[1-9][0-9]*)?|items\/[1-9][0-9]*\/(?:status-history|rentals)))|items\/[1-9][0-9]*\/tag)$/;
-  if (method === "GET") return read.test(route);
-  if (JSON.stringify(body).length > 2800100) return false;
-  return (
-    (method === "POST" &&
-      /^\/api\/v1\/(?:items|admin\/(?:accounts|auth\/password|auth\/logout))$/.test(
-        route,
-      )) ||
-    (method === "PATCH" &&
-      /^\/api\/v1\/(?:items\/[1-9][0-9]*(?:\/status)?|admin\/accounts\/[0-9]{3})$/.test(
-        route,
-      )) ||
-    (["PUT", "DELETE"].includes(method) &&
-      /^\/api\/v1\/(?:items|item-types)\/[1-9][0-9]*\/image$/.test(route)) ||
-    (method === "DELETE" && /^\/api\/v1\/items\/[1-9][0-9]*$/.test(route))
-  );
+  if (method === "GET") return /^\/api\/(?:v1\/(?:items(?:\/[1-9][0-9]*)?|item-types|admin\/(?:auth\/session|items))|items\/[1-9][0-9]*\/tag)$/.test(route);
+  return method === "POST" && JSON.stringify(body).length <= 4096 &&
+    /^\/api\/v1\/admin\/auth\/(?:password|logout)$/.test(route);
 }
 function apiOrigin(value) {
   const u = new URL(value);

@@ -1,0 +1,395 @@
+/* UAT-01: size actual content to the viewport, without clipping overflow.
+   Loaded after the visual theme in browser and installed entry points. */
+.kiosk-shell.kiosk-v2 {
+  height: 100dvh;
+  min-height: 0;
+  overflow: visible;
+}
+.kiosk-shell.kiosk-v2 .kiosk-header {
+  height: clamp(64px, 9dvh, 100px);
+  min-height: 64px;
+  flex: none;
+  padding: 12px 3%;
+}
+.kiosk-shell.kiosk-v2 .kiosk-footer {
+  height: auto;
+  min-height: 64px;
+  flex: none;
+  padding-block: 6px;
+  margin-inline: 3%;
+}
+.kiosk-shell.kiosk-v2 .kiosk-main {
+  min-height: 0;
+  overflow: visible;
+  padding: 16px 4%;
+}
+.kiosk-shell.kiosk-v2 .welcome-main {
+  margin-block: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kiosk-shell.kiosk-v2 .welcome-heading h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 4.3dvh, 46px);
+}
+.kiosk-shell.kiosk-v2 .kiosk-actions {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+.kiosk-shell.kiosk-v2 .kiosk-actions > button {
+  min-height: 0;
+  padding: 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.kiosk-shell.kiosk-v2 .action-illustration {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+}
+.kiosk-shell.kiosk-v2 .action-illustration img {
+  height: 100%;
+  max-height: 36dvh;
+  width: 100%;
+  object-fit: contain;
+}
+.kiosk-shell.kiosk-v2 .kiosk-actions h2 {
+  font-size: clamp(32px, 5dvh, 56px);
+  margin: 8px 0 16px;
+}
+.kiosk-shell.kiosk-v2 .action-footer {
+  height: clamp(56px, 8dvh, 88px);
+  min-height: 56px;
+  margin: 0;
+  padding: 12px;
+  flex: none;
+}
+.kiosk-shell.kiosk-v2 .welcome-tip {
+  margin: 4px 0;
+}
+.kiosk-shell.kiosk-v2 .stepper {
+  margin: 0 0 16px;
+}
+.kiosk-shell.kiosk-v2 .kiosk-title {
+  margin: 8px 0 16px;
+}
+.kiosk-shell.kiosk-v2 .kiosk-title h1 {
+  font-size: clamp(28px, 4dvh, 44px);
+}
+.kiosk-shell.kiosk-v2 .code-stage {
+  margin: 0;
+  gap: 16px;
+}
+.kiosk-shell.kiosk-v2 .code-stage h1 {
+  font-size: clamp(28px, 4dvh, 44px);
+  margin-bottom: 8px;
+}
+.kiosk-shell.kiosk-v2 .code-stage > div:first-child p {
+  font-size: 20px;
+}
+.kiosk-shell.kiosk-v2 .kw-code-entry {
+  padding: 16px 24px;
+  gap: 8px 24px;
+}
+.kiosk-shell.kiosk-v2 .kw-code-entry > input {
+  min-height: 64px;
+  height: 64px;
+  font-size: 36px;
+}
+.kiosk-shell.kiosk-v2 .kw-code-guidance {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.kiosk-shell.kiosk-v2 .keypad {
+  margin-top: 16px;
+  gap: 8px;
+}
+.kiosk-shell.kiosk-v2 .keypad button {
+  height: clamp(64px, 6dvh, 68px);
+  min-height: 64px;
+}
+.kiosk-shell.kiosk-v2 .kw-reader-illustration {
+  min-height: 0;
+  height: clamp(220px, 30dvh, 324px);
+  margin-block: 12px;
+}
+.kiosk-shell.kiosk-v2 .confirm-panel {
+  padding: 20px 28px;
+  gap: 28px;
+}
+.kiosk-shell.kiosk-v2 .confirm-product .product-art {
+  height: clamp(120px, 22dvh, 230px);
+}
+.kiosk-shell.kiosk-v2 .confirm-panel dl > div {
+  margin: 12px 0;
+  padding-block: 0;
+}
+.kiosk-shell.kiosk-v2 .confirm-bottom {
+  margin-top: 16px;
+}
+.kiosk-shell.kiosk-v2 .kw-condition-layout {
+  margin-block: 12px;
+}
+.kiosk-shell.kiosk-v2 .kw-condition-layout .product-art {
+  height: clamp(120px, 22dvh, 230px);
+}
+.kiosk-shell.kiosk-v2 .kw-condition-layout .condition-options button {
+  min-height: 88px;
+  padding: 16px;
+}
+.kiosk-shell.kiosk-v2 .condition-note {
+  margin-block: 12px;
+}
+.kiosk-shell.kiosk-v2 .completion {
+  padding: 16px 0;
+}
+.kiosk-shell.kiosk-v2 .success-circle {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+}
+.kiosk-shell.kiosk-v2 .completion-detail {
+  margin-block: 16px;
+  padding: 20px;
+}
+.kiosk-shell.kiosk-v2 .completion .primary {
+  margin-top: 12px;
+}
+.kiosk-admin.shared-kiosk-admin {
+  min-height: 100dvh;
+}
+.kiosk-admin.shared-kiosk-admin > header {
+  padding: 12px 32px 0;
+}
+.shared-kiosk-admin .eco-system {
+  padding: 20px 32px;
+}
+.shared-kiosk-admin .eco-system h1 {
+  margin: 0 0 20px;
+  font-size: clamp(28px, 4dvh, 44px);
+}
+.shared-kiosk-admin .eco-system section {
+  padding: 24px;
+  gap: 20px;
+  min-height: 160px;
+}
+.shared-kiosk-admin .eco-system h2 {
+  font-size: 28px;
+  margin-block: 8px;
+}
+.shared-kiosk-admin .eco-system p {
+  font-size: 20px;
+  margin-block: 8px;
+}
+.shared-kiosk-admin .eco-admin-footer {
+  padding-bottom: 16px;
+}
+.shared-kiosk-admin .eco-admin-footer button {
+  min-height: 64px;
+}
+.shared-kiosk-admin .admin-web.ka-tags {
+  padding: 12px 32px;
+}
+.shared-kiosk-admin .ka-tags .eco-system-back {
+  margin: 0;
+  padding: 12px;
+}
+.shared-kiosk-admin .ka-tags > h1 {
+  font-size: 32px;
+  margin: 12px 0;
+}
+.shared-kiosk-admin .ka-tags .aw-card {
+  padding: 16px;
+}
+.shared-kiosk-admin .ka-tags .aw-search {
+  margin-bottom: 8px;
+  gap: 4px;
+}
+.shared-kiosk-admin .ka-tags .aw-search input {
+  min-height: 48px;
+}
+.shared-kiosk-admin .ka-tags button {
+  min-height: 48px;
+  font-size: 20px;
+}
+.shared-kiosk-admin .ka-tags .ka-tag-list {
+  margin: 12px 0;
+  gap: 8px;
+}
+.shared-kiosk-admin .ka-tags .ka-tag-list > button {
+  min-height: 56px;
+  padding: 8px 12px;
+  gap: 12px;
+}
+.shared-kiosk-admin .ka-tags .aw-pagination {
+  margin: 8px 0 0;
+}
+.shared-kiosk-admin .ka-tags .aw-detail .aw-item-art {
+  width: 140px;
+  height: 120px;
+  margin: 8px auto;
+}
+.shared-kiosk-admin .ka-tags :is(h2, h3) {
+  font-size: 24px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.shared-kiosk-admin .aw-tag-dialog {
+  max-width: min(760px, calc(100vw - 48px));
+  padding: 24px;
+}
+.shared-kiosk-admin .aw-tag-dialog h2 {
+  font-size: 24px;
+}
+.shared-kiosk-admin .aw-tag-dialog p {
+  margin-block: 8px;
+}
+.shared-kiosk-admin .aw-tag-scan {
+  min-height: 0;
+  padding: 12px;
+}
+.shared-kiosk-admin .aw-tag-scan svg {
+  width: 64px;
+  height: 64px;
+}
+@media (max-height: 850px) {
+  .kiosk-shell.kiosk-v2 .kw-code-entry {
+    padding: 8px 24px;
+  }
+  .kiosk-shell.kiosk-v2 .code-stage {
+    gap: 8px;
+  }
+  .kiosk-shell.kiosk-v2 .keypad {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .kiosk-shell.kiosk-v2 .stepper {
+    margin-bottom: 8px;
+  }
+  .kiosk-shell.kiosk-v2 .kiosk-title p {
+    margin: 4px 0;
+  }
+  .shared-kiosk-admin .eco-system section {
+    padding: 16px;
+  }
+  .shared-kiosk-admin .eco-system section > svg {
+    width: 64px;
+    height: 64px;
+    padding: 12px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .shared-kiosk-admin .ka-tag-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .shared-kiosk-admin .ka-tag-columns:not(:has(.aw-detail)) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kiosk-shell.kiosk-v2 .eco-brand {
+  width: clamp(180px, 25dvh, 240px);
+  height: clamp(40px, 5.5dvh, 58px);
+}
+.kiosk-shell.kiosk-v2[data-stage='start'] .kiosk-header {
+  height: clamp(96px, 14dvh, 150px);
+}
+.kiosk-shell.kiosk-v2[data-stage='start'] .eco-brand {
+  width: clamp(280px, 42dvh, 500px);
+  height: clamp(68px, 10dvh, 120px);
+}
+
+@media (max-height: 850px) {
+  .kiosk-admin.shared-kiosk-admin {
+    padding-block: 8px;
+  }
+  .shared-kiosk-admin .ka-tags .eco-system-back {
+    padding: 8px 12px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .shared-kiosk-admin .ka-tags > h1 {
+    font-size: 28px;
+    line-height: 1.3;
+    margin: 8px 0;
+  }
+  .shared-kiosk-admin .ka-tags .aw-search {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .shared-kiosk-admin .ka-tags .aw-search input {
+    height: 48px;
+    padding-block: 8px;
+    font-size: 20px;
+  }
+  .shared-kiosk-admin .ka-tags button {
+    line-height: 1.2;
+    padding-block: 10px;
+  }
+  .shared-kiosk-admin .ka-tags .aw-pagination {
+    padding: 4px;
+  }
+}
+
+.shared-kiosk-admin .aw-tag-dialog {
+  height: auto;
+  margin: auto;
+}
+@media (max-height: 850px) {
+  .shared-kiosk-admin .aw-tag-dialog {
+    padding: 20px;
+  }
+  .shared-kiosk-admin .aw-tag-dialog h2 {
+    line-height: 1.3;
+    margin: 0 0 12px;
+  }
+  .shared-kiosk-admin .aw-tag-scan {
+    flex-direction: row;
+    gap: 12px;
+    margin: 12px auto;
+  }
+  .shared-kiosk-admin .aw-tag-dialog form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-block: 12px;
+  }
+  .shared-kiosk-admin .aw-tag-dialog form input {
+    min-height: 48px;
+  }
+}
+
+.shared-kiosk-admin .ka-tag-list > button strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.shared-kiosk-admin .ka-tag-columns:has(.aw-detail) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) and (max-height: 850px) {
+  .kiosk-shell.kiosk-v2 .keypad-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px 32px;
+  }
+  .kiosk-shell.kiosk-v2 .kw-code-entry {
+    width: 100%;
+    padding: 24px;
+  }
+  .kiosk-shell.kiosk-v2 .keypad {
+    margin: 0;
+  }
+  .kiosk-shell.kiosk-v2 .keypad-panel > :is(.kiosk-inline-error, p) {
+    grid-column: 1 / -1;
+  }
+}

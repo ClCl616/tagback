@@ -27,4 +27,12 @@ class KakaoOAuthTest {
   assertTrue(url.contains("scope=profile_nickname"));assertTrue(url.contains("prompt=login"));
   assertFalse(url.contains("secret"));
  }
+
+ @Test void callbackSelectionAcceptsOnlyConfiguredExactOrigins() {
+  var config=new KakaoProperties("id","secret","https://m.tagback.chiro1.cloud/api/v1/auth/kakao/callback");
+  config.pcRedirectUri="https://tagback.chiro1.cloud/api/v1/auth/kakao/callback";
+  assertEquals(config.pcRedirectUri,config.forOrigin("https://tagback.chiro1.cloud"));
+  assertEquals(config.redirectUri,config.forOrigin("https://m.tagback.chiro1.cloud"));
+  for(String origin:new String[]{"https://evil.example","https://tagback.chiro1.cloud.evil.example","null","http://tagback.chiro1.cloud"})assertThrows(AuthException.class,()->config.forOrigin(origin));
+ }
 }

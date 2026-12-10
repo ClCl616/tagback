@@ -92,6 +92,7 @@ test('서버 오류를 표시하고 재시도한다', async ({ page }) => {
   const api = await mockAdminApi(page);
   api.setFail(true);
   await page.goto('/admin/items');
+  await page.getByLabel('물품 검색', { exact: true }).fill('우산');
   await expect(page.getByRole('alert')).toContainText('확인하지 못했습니다');
   api.setFail(false);
   await page.getByRole('button', { name: '다시 시도' }).click();

@@ -8,6 +8,8 @@ RUN pnpm install --frozen-lockfile
 COPY frontend/src/ ./src/
 COPY frontend/public/ ./public/
 COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+ARG VITE_USER_DOMAIN_ROUTING=disabled
+ENV VITE_USER_DOMAIN_ROUTING=$VITE_USER_DOMAIN_ROUTING
 RUN pnpm build
 
 FROM nginx:1.30-alpine

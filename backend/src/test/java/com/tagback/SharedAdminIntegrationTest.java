@@ -94,7 +94,7 @@ class SharedAdminIntegrationTest {
         mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/admin/auth/password").header("Authorization","Bearer "+token).contentType("application/json")
             .content(json.writeValueAsString(Map.of("currentPassword",temporary,"newPassword","Personal-test-2026!")))).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/item-types").header("Authorization","Bearer "+token).header("X-TagBack-Admin","1")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/admin/accounts").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(patch("/api/v1/admin/accounts/001").cookie(owner).contentType("application/json")
@@ -125,12 +125,40 @@ class SharedAdminIntegrationTest {
         mvc.perform(get("/api/v1/admin/auth/session").cookie(cookie)).andExpect(status().isOk());
         mvc.perform(get("/api/v1/auth/session").cookie(cookie)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/kiosk/admin/items").cookie(cookie)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/users").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/kiosk/admin/items").header("Authorization","Bearer "+token)).andExpect(status().isOk());
         mvc.perform(post("/api/v1/admin/auth/logout").cookie(cookie)).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/admin/auth/session").cookie(cookie)).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/kiosk/admin/logout").header("Authorization","Bearer "+token)).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/kiosk/admin/session").header("Authorization","Bearer "+token)).andExpect(status().isUnauthorized());
+    }
+    @Test void kioskScopeDeniesGeneralManagementButWebAndTagLookupRemainAvailable() throws Exception {
+        Cookie owner=web();long id=item(owner);String token=kiosk();
+        for(String path:List.of("/api/v1/admin/users","/api/v1/admin/rentals","/api/v1/admin/accounts")) {
+            mvc.perform(get(path).header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
+            mvc.perform(get(path).cookie(owner)).andExpect(status().isOk());
+        }
+        for(String path:List.of("/api/v1/admin/items","/api/v1/items/"+id,"/api/items/"+id+"/tag"))
+            mvc.perform(get(path).header("Authorization","Bearer "+token).header("X-TagBack-Admin","1")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/items").header("Authorization","Bearer "+token).contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/items/"+id).header("Authorization","Bearer "+token).contentType("application/json").content("{\"itemName\":\"denied\"}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/items/"+id).header("Authorization","Bearer "+token)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/items/"+id+"/image").header("Authorization","Bearer "+token).contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        assertEquals("우산",jdbc.queryForObject("select item_name from items where item_id=?",String.class,id));
+    }
+    @Test void imageUploadEnforcesDecimalTwoMegabyteBoundary() throws Exception {
+        Cookie owner=web();long id=item(owner);
+        var image=new java.awt.image.BufferedImage(2,2,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out=new java.io.ByteArrayOutputStream();javax.imageio.ImageIO.write(image,"png",out);
+        for(int size:new int[]{1_999_999,2_000_000,2_000_001}) {
+            String payload=json.writeValueAsString(Map.of("data",Base64.getEncoder().encodeToString(Arrays.copyOf(out.toByteArray(),size))));
+            for(String path:List.of("/api/v1/items/"+id+"/image","/api/v1/item-types/"+typeId+"/image"))
+                mvc.perform(put(path).cookie(owner).contentType("application/json").content(payload))
+                    .andExpect(size<=2_000_000?status().isOk():status().isBadRequest());
+        }
     }
     @Test void wrongPasswordsAreRateLimitedAndOriginsRejected() throws Exception {
         for(int i=0;i<10;i++) mvc.perform(post("/api/v1/admin/auth/login").contentType("application/json")
@@ -195,5 +223,34 @@ class SharedAdminIntegrationTest {
         mvc.perform(get("/api/v1/admin/users").cookie(cookie)).andExpect(status().isUnauthorized());
         cookie=web();jdbc.update("update admin_sessions set password_version='old'");
         mvc.perform(get("/api/v1/admin/users").cookie(cookie)).andExpect(status().isUnauthorized());
+    }
+
+    @Test void representativeDeletesOnlyEligibleUsersAndPreservesHistory() throws Exception {
+        Cookie owner=web();
+        long user=jdbc.queryForObject("insert into users(kakao_user_id,name,occupation,role) values (551,'UAT user','학생','USER') returning user_id",Long.class);
+        long protectedId=jdbc.queryForObject("insert into users(kakao_user_id,name,role) values (552,'protected','ADMIN') returning user_id",Long.class);
+        mvc.perform(delete("/api/v1/admin/users/"+user)).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner).header("Origin","https://untrusted.invalid")).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/users/"+protectedId).cookie(owner)).andExpect(status().isForbidden());
+        long thing=item(owner);
+        jdbc.update("insert into rentals(user_id,item_id,rented_at,due_at) values (?,?,now(),now()+interval '1 day')",user,thing);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isConflict());
+        jdbc.update("update rentals set due_at=now()-interval '1 day' where user_id=?",user);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isConflict());
+        jdbc.update("update rentals set returned_at=now(),status='RETURNED' where user_id=?",user);
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isNoContent());
+        assertEquals(1,jdbc.queryForObject("select count(*) from rentals where user_id=?",Integer.class,user));
+        assertEquals(1,jdbc.queryForObject("select count(*) from user_deletion_audit where user_id=?",Integer.class,user));
+        mvc.perform(get("/api/v1/admin/users").cookie(owner)).andExpect(jsonPath("$.totalElements").value(1));
+    }
+    @Test void ordinaryAndKioskAdminsCannotDeleteUsers() throws Exception {
+        Cookie owner=web();
+        long user=jdbc.queryForObject("insert into users(kakao_user_id,role) values (553,'USER') returning user_id",Long.class);
+        jdbc.update("insert into administrators(admin_number,name,password_hash,must_change_password) select '001','operator',password_hash,false from administrators where admin_number='000'");
+        jdbc.update("update admin_sessions set admin_number='001' where channel='WEB'");
+        mvc.perform(delete("/api/v1/admin/users/"+user).cookie(owner)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/users/"+user).header("Authorization","Bearer "+kiosk())).andExpect(result->assertTrue(result.getResponse().getStatus()==401||result.getResponse().getStatus()==403));
+        assertNull(jdbc.queryForObject("select deleted_at from users where user_id=?",java.sql.Timestamp.class,user));
     }
 }

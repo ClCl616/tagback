@@ -17,6 +17,14 @@ test('asset mapping cannot expose local files',()=>{
   assert.equal(assetPath('tagback://app/kiosk-app.html'),'kiosk-app.html');
   for(const u of ['file:///C:/secret','tagback://other/kiosk-app.html','tagback://app/%2e%2e%5csecret','tagback://app/assets/x.js?url=1','tagback://user@app/kiosk-app.html']) assert.equal(assetPath(u),null);
 });
+
+test('kiosk admin transport allows tag lookup but rejects general management',()=>{
+  const adminRef=randomUUID();
+  for(const path of ['/api/v1/admin/items?page=0&size=100','/api/v1/items/12','/api/items/12/tag','/api/v1/admin/auth/session'])
+    assert.doesNotThrow(()=>validate(req({action:'admin-api',adminRef,path,method:'GET',body:null})));
+  for(const [path,method] of [['/api/v1/admin/users','GET'],['/api/v1/admin/rentals','GET'],['/api/v1/admin/accounts','GET'],['/api/v1/items','POST'],['/api/v1/items/12','PATCH'],['/api/v1/items/12','DELETE'],['/api/v1/items/12/image','PUT'],['/api/v1/item-types','POST']])
+    assert.throws(()=>validate(req({action:'admin-api',adminRef,path,method,body:null})));
+});
 test('grant stays native, rental uses fixed path and idempotency key',async()=>{
   const calls=[];
   const host=createTransport('https://api.example.com',async(url,options)=>{calls.push({url,options});return calls.length===1?grantReply():json(rentReceipt);});

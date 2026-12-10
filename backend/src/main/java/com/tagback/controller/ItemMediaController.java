@@ -44,6 +44,7 @@ public class ItemMediaController {
         byte[] content;
         try {
             byte[] bytes=Base64.getDecoder().decode(upload.data());
+            if(bytes.length>2_000_000)throw new IOException();
             try(var input=ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
                 var readers=ImageIO.getImageReaders(input);
                 if(!readers.hasNext())throw new IOException();

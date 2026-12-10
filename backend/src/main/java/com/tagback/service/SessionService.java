@@ -63,6 +63,7 @@ public class SessionService {
     private LoginSession requireValid(String token) {
         var session = findLocked(token);
         if (session == null) throw new AuthException(AuthErrorCode.SESSION_REQUIRED);
+        if (session.getUser().isDeleted()) throw new AuthException(AuthErrorCode.SESSION_REQUIRED);
         if (session.getRevokedAt() != null) {
             AuthErrorCode code = switch (session.getRevokedReason()) {
                 case SESSION_REPLACED -> AuthErrorCode.SESSION_REPLACED;

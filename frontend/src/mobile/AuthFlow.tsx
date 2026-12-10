@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { canonicalLoginUrl } from './devicePolicy';
 import { authApi } from '../shared/auth';
 import { COOKIE_SESSION } from '../shared/authMode';
 import { ErrorBox, Loading } from '../shared/ui';
@@ -10,22 +11,24 @@ export function safeNext(value: string | null): string {
       value,
     )
     ? value
-    : '/mobile';
+    : '/mobile/items';
 }
 export default function AuthFlow({
   mode,
   token,
   onLogin,
   onClear,
+  onBrowse,
 }: {
   mode: 'access' | 'signup';
   token: string;
   onLogin: (value: string) => void;
   onClear: () => void;
+  onBrowse?: () => void;
 }) {
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const next = '/mobile/items';
   const [name, setName] = useState('');
   const [occupation, setOccupation] = useState('');
   const [profile, setProfile] = useState(false);
@@ -64,6 +67,11 @@ export default function AuthFlow({
     };
   }, [mode]);
   async function start(switchAccount = false) {
+    const canonical = canonicalLoginUrl();
+    if (canonical) {
+      window.location.assign(canonical);
+      return;
+    }
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
@@ -84,11 +92,11 @@ export default function AuthFlow({
     setBusy(true);
     setError(undefined);
     try {
-      const result = await authApi.complete(name.trim(), occupation);
-      completedNext.current = safeNext(result.next);
+      await authApi.complete(name.trim(), occupation);
+      completedNext.current = '/mobile/items';
       setUncertain(false);
       onLogin(COOKIE_SESSION);
-      nav(safeNext(result.next), { replace: true });
+      nav('/mobile/items', { replace: true });
     } catch (e) {
       setError(e);
       setUncertain(true);
@@ -100,13 +108,7 @@ export default function AuthFlow({
   if (loading) return <Loading />;
   return (
     <section className="auth-flow uw-access-pass">
-      <h1>
-        {existing
-          ? '로그인을 이어가세요'
-          : profile
-            ? '가입 정보를 확인해 주세요'
-            : '카카오로 시작하세요'}
-      </h1>
+      <h1>{existing ? '로그인을 이어가세요' : profile ? '가입 정보를 확인해 주세요' : '로그인'}</h1>
       {params.get('oauth') && (
         <p role="status">
           {params.get('oauth') === 'cancelled'
@@ -178,7 +180,6 @@ export default function AuthFlow({
         </form>
       ) : (
         <>
-          <p>처음 이용한다면 카카오 로그인 후 닉네임과 직업만 확인하면 돼요.</p>
           <button className="primary full kakao-login" disabled={busy} onClick={() => void start()}>
             {busy ? '연결 중…' : '카카오 로그인'}
           </button>
@@ -188,7 +189,7 @@ export default function AuthFlow({
         </>
       )}
       <ErrorBox error={error} />
-      <Link className="text-link" to="/mobile/items">
+      <Link className="text-link" to="/mobile/items" onClick={onBrowse}>
         물품 둘러보기
       </Link>
     </section>

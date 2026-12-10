@@ -1,5 +1,13 @@
 import { ItemPicture } from '../shared/ItemPicture';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
@@ -26,19 +34,22 @@ import { loadAdminData, type AdminData, type AdminRecord } from './adminQueries'
 import { adminApi } from './adminApi';
 import { ItemEditor, StatusEditor, DeleteItem, TagEditor } from './AdminActions';
 import { AccountManagement } from './AccountManagement';
+import { DeleteUser } from './DeleteUser';
 import { ImageEditor } from './ImageEditor';
 import { allPages } from '../shared/http';
 import { parseItem } from '../shared/catalogHttp';
 import '../mobile/user-web.css';
 import './admin-web.css';
+import { EcoBrand } from '../shared/EcoBrand';
+import { useMediaQuery } from '../shared/useMediaQuery';
 
 export const itemLabels: Record<string, string> = {
-  pending: '태그 등록 대기',
+  pending: '태그 미등록',
   available: '대여 가능',
   rented: '대여 중',
   inspection: '점검 중',
   repair: '수리 중',
-  TAG_PENDING: '태그 등록 대기',
+  TAG_PENDING: '태그 미등록',
   AVAILABLE: '대여 가능',
   RENTED: '대여 중',
   INSPECTION: '점검 중',
@@ -103,26 +114,28 @@ const menus = [
 function Brand() {
   return (
     <Link className="aw-brand" to="/admin">
-      <Tag size={29} />
-      <strong>TagBack</strong>
+      <EcoBrand />
       <span>관리자</span>
     </Link>
   );
 }
 export default function AdminWeb() {
+  const profile = useMediaQuery('(max-width: 767px)') ? 'admin-mobile' : 'admin-pc';
   const location = useLocation(),
     nav = useNavigate();
   const authPage = /\/admin\/(login|recover)$/.test(location.pathname);
   const [data, setData] = useState<AdminData>();
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(true);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
   const [notice, setNotice] = useState('');
   const [generation, setGeneration] = useState(0);
   const seq = useRef(0),
     identity = useRef(''),
     active = useRef(true);
   const controller = useRef<AbortController | null>(null);
-  const clear = (e?: unknown) => {
+  const clear = useCallback((e?: unknown) => {
     seq.current++;
     controller.current?.abort();
     identity.current = '';
@@ -130,14 +143,17 @@ export default function AdminWeb() {
     setError(e);
     setBusy(false);
     setGeneration((v) => v + 1);
-  };
-  const deny = (e: unknown) => {
-    if (e instanceof ServiceError && ['AUTH', 'FORBIDDEN'].includes(e.code)) {
-      clear(e);
-      return true;
-    }
-    return false;
-  };
+  }, []);
+  const deny = useCallback(
+    (e: unknown) => {
+      if (e instanceof ServiceError && ['AUTH', 'FORBIDDEN'].includes(e.code)) {
+        clear(e);
+        return true;
+      }
+      return false;
+    },
+    [clear],
+  );
   async function load(message = '') {
     const run = ++seq.current;
     controller.current?.abort();
@@ -146,7 +162,6 @@ export default function AdminWeb() {
     const timer = setTimeout(() => ctrl.abort(), 60000);
     setBusy(true);
     setError(undefined);
-    setData(undefined);
     setNotice(message);
     try {
       const result = await loadAdminData(ctrl.signal);
@@ -156,6 +171,7 @@ export default function AdminWeb() {
         void load();
         return;
       }
+      if (identity.current && identity.current !== result.operatorId) setGeneration((v) => v + 1);
       identity.current = result.operatorId;
       setData(result);
     } catch (e) {
@@ -193,7 +209,7 @@ export default function AdminWeb() {
       } catch (e) {
         if (active.current && run === seq.current) {
           if (!deny(e)) {
-            clear(e);
+            setError(e);
           }
         }
       } finally {
@@ -212,27 +228,39 @@ export default function AdminWeb() {
     };
   }, []);
   useEffect(() => {
+    let refreshing = false;
     const timer = setInterval(async () => {
       if (
+        refreshing ||
+        busyRef.current ||
         !identity.current ||
         document.visibilityState !== 'visible' ||
         document.querySelector('dialog[open]') ||
+        document.querySelector('.aw-editor-page, [data-dirty="true"]') ||
         document.activeElement?.matches('input,textarea,select')
       )
         return;
+      refreshing = true;
       const run = seq.current;
       try {
         const fresh = await loadAdminData(AbortSignal.timeout(15000));
-        if (active.current && run === seq.current && fresh.operatorId === identity.current)
+        if (active.current && run === seq.current && fresh.operatorId === identity.current) {
           setData(fresh);
+          setError(undefined);
+        }
       } catch (e) {
         if (active.current && run === seq.current) deny(e);
+      } finally {
+        refreshing = false;
       }
     }, 15000);
     return () => clearInterval(timer);
   }, []);
   const currentSeq = seq.current;
-  const report = (e: unknown) => (currentSeq === seq.current ? deny(e) : true);
+  const report = useCallback(
+    (e: unknown) => (currentSeq === seq.current ? deny(e) : true),
+    [currentSeq, deny],
+  );
   const reload = (message = '') => {
     if (currentSeq === seq.current) void load(message);
   };
@@ -246,7 +274,7 @@ export default function AdminWeb() {
       : '/admin';
   if (authPage)
     return (
-      <div className="admin-web aw-auth user-web">
+      <div className="admin-web aw-auth user-web" data-tb-profile={profile}>
         <Brand />
         <div className="aw-auth-heading">
           <ShieldCheck />
@@ -261,7 +289,7 @@ export default function AdminWeb() {
     );
   if (!data)
     return (
-      <div className="admin-web aw-gate">
+      <div className="admin-web aw-gate" data-tb-profile={profile}>
         <Brand />
         <section className="aw-card">
           <ShieldCheck size={40} />
@@ -295,6 +323,7 @@ export default function AdminWeb() {
   return (
     <Access.Provider value={report}>
       <Workspace
+        error={error}
         key={generation + ':' + data.operatorId}
         data={data}
         notice={notice}
@@ -316,16 +345,22 @@ export default function AdminWeb() {
   );
 }
 function Workspace({
+  error,
   data,
   notice,
   reload,
   logout,
 }: {
   data: AdminData;
+  error?: unknown;
   notice: string;
   reload: (message?: string) => void;
   logout: () => Promise<void>;
 }) {
+  const mobileProfile = useMediaQuery('(max-width: 767px)');
+  const compactMenu = useMediaQuery('(max-width: 1023px)');
+  const menuRef = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const loc = useLocation(),
     nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -338,6 +373,10 @@ function Workspace({
     userView = section === 'users';
   const [menuOpen, setMenuOpen] = useState(false),
     [modal, setModal] = useState<{ type: 'new' | 'edit' | 'status' | 'delete'; item?: Item }>();
+  useEffect(() => {
+    if (menuOpen && compactMenu) menuRef.current?.querySelector<HTMLElement>('nav a')?.focus();
+    if (!compactMenu) setMenuOpen(false);
+  }, [menuOpen, compactMenu]);
   const [logoutError, setLogoutError] = useState<unknown>(),
     [loggingOut, setLoggingOut] = useState(false);
   const q = params.get('q') || '',
@@ -349,10 +388,11 @@ function Workspace({
     returnFocus = useRef<HTMLElement | null>(null),
     restoreY = useRef(0);
   const accessError = useAdminError();
-  const searchKey = JSON.stringify([section, q, kind, filter, data.loadedAt]);
+  const searchKey = JSON.stringify([section, q, kind, filter]);
+  const reuseCatalog = itemView && section !== 'tags' && !q.trim() && !kind && !filter;
   const [serverItems, setServerItems] = useState<{ key: string; items: Item[]; error?: unknown }>();
   useEffect(() => {
-    if (!itemView) return;
+    if (!itemView || reuseCatalog) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const query = new URLSearchParams();
@@ -387,9 +427,10 @@ function Workspace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchKey, itemView, accessError]);
-  const searching = itemView && serverItems?.key !== searchKey;
-  const searchError = serverItems?.key === searchKey ? serverItems.error : undefined;
+  }, [searchKey, data.loadedAt, itemView, reuseCatalog, accessError]);
+  const searching = itemView && !reuseCatalog && serverItems?.key !== searchKey;
+  const searchError =
+    !reuseCatalog && serverItems?.key === searchKey ? serverItems.error : undefined;
   const headingKey = section + ':' + selected;
   useEffect(() => {
     setMenuOpen(false);
@@ -426,7 +467,9 @@ function Workspace({
   };
   const compare = (values: unknown[]) =>
     values.join(' ').toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
-  const items = (serverItems?.key === searchKey ? serverItems.items : []).filter(
+  const items = (
+    reuseCatalog ? data.catalog.items : serverItems?.key === searchKey ? serverItems.items : []
+  ).filter(
     (i) =>
       (!kind || kind === i.kindId) &&
       (section !== 'tags'
@@ -471,8 +514,27 @@ function Workspace({
   const page = Math.max(1, Math.min(pages, Number.isFinite(rawPage) ? Math.floor(rawPage) : 1));
   const selectedRecord = (userView ? data.users : data.rentals).find((r) => r.id === selected);
   return (
-    <div className="admin-web aw-shell">
-      <aside className={'aw-sidebar ' + (menuOpen ? 'is-open' : '')}>
+    <div
+      className="admin-web aw-shell"
+      data-tb-profile={mobileProfile ? 'admin-mobile' : 'admin-pc'}
+      onKeyDown={(e) => {
+        if (
+          e.key === 'Escape' &&
+          compactMenu &&
+          menuOpen &&
+          !document.querySelector('dialog[open]')
+        ) {
+          e.preventDefault();
+          setMenuOpen(false);
+          menuToggle.current?.focus();
+        }
+      }}
+    >
+      <aside
+        ref={menuRef}
+        id="admin-navigation"
+        className={'aw-sidebar ' + (menuOpen ? 'is-open' : '')}
+      >
         <Brand />
         <div className="aw-nav-caption">운영 관리</div>
         <nav aria-label="관리자 메뉴">
@@ -484,6 +546,12 @@ function Workspace({
                 to={id === 'overview' ? '/admin' : '/admin/' + id}
                 end
                 className={section === id ? 'active' : ''}
+                onClick={() => {
+                  if (compactMenu) {
+                    setMenuOpen(false);
+                    mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
+                  }
+                }}
               >
                 <Icon size={20} />
                 {label}
@@ -523,7 +591,9 @@ function Workspace({
         <div className="aw-mobile-bar">
           <Brand />
           <button
+            ref={menuToggle}
             aria-label="관리자 메뉴 열기"
+            aria-controls="admin-navigation"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
           >
@@ -553,6 +623,7 @@ function Workspace({
             )}
           </div>
         </header>
+        <Failure error={error} retry={() => reload()} />
         {notice && (
           <div className="aw-notice" role="status">
             {notice.replace('최신 목록을 확인하고 있어요.', '목록을 갱신했어요.')}
@@ -570,10 +641,19 @@ function Workspace({
                   ['', '전체 물품'],
                   ['available', '대여 가능'],
                   ['rented', '대여 중'],
-                  ['pending', '태그 등록 대기'],
+                  ['pending', '태그 미등록'],
                   ['maintenance', '점검·수리'],
                 ].map(([v, label]) => (
-                  <button key={v} aria-pressed={v === filter} onClick={() => update('status', v)}>
+                  <button
+                    key={v}
+                    style={{
+                      color: v
+                        ? `var(--tb-state-${v === 'maintenance' ? 'inspection' : v})`
+                        : undefined,
+                    }}
+                    aria-pressed={v === filter}
+                    onClick={() => update('status', v)}
+                  >
                     <span>{label}</span>
                     <strong>
                       {
@@ -591,7 +671,8 @@ function Workspace({
               </section>
             )}
             {section === 'items' && !selected && (
-              <section className="aw-card aw-kind-summary" aria-label="종류별 물품">
+              <details className="aw-card aw-kind-summary" aria-label="종류별 물품">
+                <summary>종류별 수량 보기</summary>
                 <div className="aw-section-heading">
                   <h2>물품 종류</h2>
                   <Link to="/admin/inventory">개별 실물 재고 관리</Link>
@@ -638,10 +719,10 @@ function Workspace({
                     </tbody>
                   </table>
                 </div>
-              </section>
+              </details>
             )}
             <div className={'aw-master-detail ' + (selected ? 'has-selection' : '')}>
-              <section className="aw-card aw-list">
+              <section className={`aw-card aw-list ${itemView ? 'eco-item-list' : ''}`}>
                 {section === 'tags' && (
                   <div className="aw-tabs" aria-label="태그 상태">
                     {[
@@ -709,11 +790,11 @@ function Workspace({
                   )}
                   {userView && (
                     <select
-                      aria-label="권한"
+                      aria-label="역할"
                       value={filter}
                       onChange={(e) => update('status', e.target.value)}
                     >
-                      <option value="">전체 권한</option>
+                      <option value="">전체 역할</option>
                       <option value="USER">일반 사용자</option>
                       <option value="ADMIN">관리자</option>
                     </select>
@@ -754,7 +835,7 @@ function Workspace({
                           <th>{userView ? '사용자' : '물품'}</th>
                           <th>ID</th>
                           <th>{itemView ? '종류' : userView ? '직업' : '사용자'}</th>
-                          <th>{userView ? '권한' : '상태'}</th>
+                          <th>{userView ? '역할' : '상태'}</th>
                           {!itemView && !userView && (
                             <>
                               <th>대여일</th>
@@ -798,7 +879,7 @@ function Workspace({
                                   <td data-label={userView ? '직업' : '사용자'}>
                                     {r.detail || '미입력'}
                                   </td>
-                                  <td data-label={userView ? '권한' : '상태'}>
+                                  <td data-label={userView ? '역할' : '상태'}>
                                     <Badge value={r.status} />
                                     {r.status === 'RETURNED' && r.overdue && (
                                       <small className="aw-overdue-note">연체 반납</small>
@@ -875,6 +956,18 @@ function Workspace({
                               ['직업', selectedRecord.detail || '미입력'],
                             ]}
                           />
+                          {data.adminNumber === '000' && selectedRecord.status === 'USER' && (
+                            <DeleteUser
+                              user={selectedRecord}
+                              active={data.rentals.some(
+                                (r) => r.userId === selectedRecord.id && r.status !== 'RETURNED',
+                              )}
+                              saved={() => {
+                                close();
+                                saved('사용자 계정을 삭제했습니다.');
+                              }}
+                            />
+                          )}
                           <h3>관련 대여 내역</h3>
                           <RecordLinks
                             rows={data.rentals.filter((r) => r.userId === selectedRecord.id)}
@@ -905,6 +998,18 @@ function Workspace({
                               ['대여일', formatDate(selectedRecord.rentedAt)],
                               ['반납 예정', formatDate(selectedRecord.dueAt)],
                               ['반납일', formatDate(selectedRecord.returnedAt)],
+                              ...(selectedRecord.status === 'RETURNED'
+                                ? [
+                                    [
+                                      '반납 당시 상태',
+                                      selectedRecord.returnCondition === 'NORMAL'
+                                        ? '정상'
+                                        : selectedRecord.returnCondition === 'DAMAGED'
+                                          ? '손상'
+                                          : '기록 없음',
+                                    ] as [string, React.ReactNode],
+                                  ]
+                                : []),
                             ]}
                           />
                           {selectedRecord.status === 'RETURNED' && selectedRecord.overdue && (
@@ -951,40 +1056,42 @@ function Workspace({
 function Overview({ data }: { data: AdminData }) {
   const recent = [...data.rentals]
     .sort((a, b) => Date.parse(b.rentedAt!) - Date.parse(a.rentedAt!))
-    .slice(0, 6);
-  const overdue = data.rentals
-    .filter((r) => r.status === 'OVERDUE')
-    .sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!))
-    .slice(0, 6);
+    .slice(0, 5);
+  const states = ['AVAILABLE', 'RENTED', 'INSPECTION', 'REPAIR', 'TAG_PENDING'];
+  const stateColors = states.map(
+    (status) => `var(--tb-state-${status.toLowerCase().replace('tag_pending', 'pending')})`,
+  );
+  let angle = 0;
+  const segments = states.map((status, index) => {
+    const start = angle;
+    angle += data.items.length
+      ? (data.items.filter((item) => item.status === status).length / data.items.length) * 360
+      : 0;
+    return `${stateColors[index]} ${start}deg ${angle}deg`;
+  });
   return (
     <>
       <section className="aw-stats fg-operating-stats" aria-label="운영 수량">
         {[
-          ['전체 실물', data.items.length, '/admin/inventory'],
-          [
-            '대여 가능',
-            data.items.filter((i) => i.status === 'AVAILABLE').length,
-            '/admin/inventory?status=available',
-          ],
-          [
-            '미반납 (연체 포함)',
-            data.rentals.filter((r) => r.status !== 'RETURNED').length,
-            '/admin/rentals',
-          ],
-          [
-            '연체',
-            overdue.length === 6
-              ? data.rentals.filter((r) => r.status === 'OVERDUE').length
-              : overdue.length,
-            '/admin/overdue',
-          ],
+          ['전체 물품', data.items.length, '/admin/items'],
+          ...states
+            .slice(0, 4)
+            .map((status) => [
+              itemLabels[status],
+              data.items.filter((i) => i.status === status).length,
+              '/admin/inventory?status=' + status.toLowerCase(),
+            ]),
         ].map(([label, count, href]) => (
-          <Link key={label} to={String(href)}>
+          <Link key={String(label)} to={String(href)}>
             <div>
               <span>{label}</span>
-              <strong>
+              <strong
+                style={{
+                  color: stateColors[states.findIndex((status) => itemLabels[status] === label)],
+                }}
+              >
                 {count}
-                <small>{label === '전체 실물' || label === '대여 가능' ? '개' : '건'}</small>
+                <small>개</small>
               </strong>
             </div>
           </Link>
@@ -993,36 +1100,113 @@ function Overview({ data }: { data: AdminData }) {
       <div className="aw-overview-grid">
         <section className="aw-card">
           <div className="aw-section-heading">
-            <div>
-              <h2>연체 목록</h2>
-            </div>
-            <Link to="/admin/overdue">
-              전체 보기 <ArrowRight size={16} />
-            </Link>
-          </div>
-          <RecordLinks rows={overdue} empty="현재 연체 내역이 없어요" />
-        </section>
-        <section className="aw-card">
-          <div className="aw-section-heading">
-            <div>
-              <h2>최근 대여 내역</h2>
-            </div>
+            <h2>최근 대여 내역</h2>
             <Link to="/admin/rentals">
               전체 보기 <ArrowRight size={16} />
             </Link>
           </div>
-          <RecordLinks rows={recent} />
+          {recent.length ? (
+            <table className="eco-dashboard-table">
+              <thead>
+                <tr>
+                  <th>일시</th>
+                  <th>물품</th>
+                  <th>사용자</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((r) => (
+                  <tr key={r.id}>
+                    <td>{formatDate(r.rentedAt)}</td>
+                    <td>
+                      <Link to={'/admin/rentals?selected=' + r.id}>{r.name}</Link>
+                    </td>
+                    <td>{r.detail}</td>
+                    <td>
+                      <Badge value={r.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty title="표시할 내역이 없어요" />
+          )}
+        </section>
+        <section className="aw-card">
+          <div className="aw-section-heading">
+            <h2>물품 상태</h2>
+          </div>
+          <div className="eco-stock-distribution">
+            <div
+              className="eco-stock-ring"
+              aria-hidden="true"
+              style={{
+                background: data.items.length
+                  ? `conic-gradient(${segments.join(',')})`
+                  : 'var(--tb-warm-border)',
+              }}
+            >
+              <strong>{data.items.length}개</strong>
+            </div>
+            <dl className="eco-stock-list">
+              {states.map((status) => (
+                <div key={status}>
+                  <dt>
+                    <Badge value={status} />
+                  </dt>
+                  <dd>{data.items.filter((i) => i.status === status).length}개</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
       </div>
-      <section className="aw-overview-totals" aria-label="전체 현황">
-        <Link to="/admin/items">
-          등록 물품 <strong>{data.items.length}개</strong>
-          <ArrowRight size={16} />
-        </Link>
-        <Link to="/admin/rentals">
-          대여 중 <strong>{data.rentals.filter((r) => r.status !== 'RETURNED').length}건</strong>
-          <ArrowRight size={16} />
-        </Link>
+      <section className="aw-card eco-overview-items">
+        <div className="aw-section-heading">
+          <h2>물품 관리</h2>
+          <Link to="/admin/items">
+            전체 보기 <ArrowRight size={16} />
+          </Link>
+        </div>
+        {data.catalog.items.length ? (
+          <div className="aw-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>물품</th>
+                  <th>종류</th>
+                  <th>상태</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.catalog.items.slice(0, 5).map((item) => (
+                  <tr key={item.id}>
+                    <td data-label="물품">
+                      <Link className="aw-row-link" to={'/admin/items?selected=' + item.id}>
+                        <ItemPicture src={item.image} alt={item.name} />
+                        {item.name}
+                      </Link>
+                    </td>
+                    <td data-label="종류">
+                      {data.catalog.kinds.find((k) => k.id === item.kindId)?.name}
+                    </td>
+                    <td data-label="상태">
+                      <Badge value={item.status} />
+                    </td>
+                    <td data-label="관리">
+                      <Link to={'/admin/items?selected=' + item.id}>상세 보기</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty title="등록된 물품이 없어요" />
+        )}
       </section>
     </>
   );
@@ -1102,7 +1286,6 @@ function ItemDetail({
   const report = useAdminError();
   useEffect(() => {
     let alive = true;
-    setItem(undefined);
     setError(undefined);
     adminApi
       .getItem(id)
@@ -1119,15 +1302,19 @@ function ItemDetail({
   return (
     <aside className="aw-card aw-detail" aria-label="물품 상세">
       <DetailHeader title={tags ? '태그 연결' : '물품 상세'} close={close} />
-      {error ? (
-        <Failure error={error} retry={() => setAttempt((v) => v + 1)} />
-      ) : !item ? (
+      {!!error && <Failure error={error} retry={() => setAttempt((v) => v + 1)} />}
+      {!item ? (
         <p role="status">물품과 현재 태그를 확인하고 있어요…</p>
       ) : (
         <>
-          <div className="aw-item-art">
-            <ItemPicture src={item.image} alt={item.label} />
-          </div>
+          <ImageEditor
+            key={item.id}
+            item={item}
+            saved={() => {
+              setAttempt((v) => v + 1);
+              saved();
+            }}
+          />
           <Badge value={item.status} />
           <h3>{item.name}</h3>
           <Fields
@@ -1137,7 +1324,6 @@ function ItemDetail({
               ['태그 UID', item.tag || '태그 미등록'],
             ]}
           />
-          <ImageEditor item={item} saved={saved} />
           <TagEditor item={item} saved={saved} />
           {tags ? (
             <p>태그 등록은 위에서 진행해 주세요.</p>

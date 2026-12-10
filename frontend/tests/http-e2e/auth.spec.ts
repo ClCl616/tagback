@@ -1,4 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
+test.use({
+  viewport: { width: 390, height: 844 },
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+  isMobile: true,
+  hasTouch: true,
+});
+
 async function fixture(page: Page, lose = false) {
   const state = { signedIn: false, writes: 0, name: '카카오 별명', next: '/mobile/code' };
   const user = () => ({
@@ -67,7 +75,7 @@ test('Kakao login enters editable nickname and occupation signup without PIN or 
   await page.getByLabel('닉네임').fill('수정 별명');
   await page.getByLabel('직업').selectOption('학생');
   await page.getByRole('button', { name: '가입 완료', exact: true }).click();
-  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page).toHaveURL(/\/mobile\/items$/);
   expect(state.writes).toBe(1);
   expect(state.name).toBe('수정 별명');
 });
@@ -82,7 +90,7 @@ test('lost completion response preserves the same profile and offers an explicit
   await page.getByRole('dialog').getByRole('button', { name: '확인', exact: true }).click();
   await expect(page.getByLabel('닉네임')).toBeDisabled();
   await page.getByRole('button', { name: '가입 결과 다시 확인', exact: true }).click();
-  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page).toHaveURL(/\/mobile\/items$/);
   expect(state.writes).toBe(2);
   expect(state.name).toBe('수정 후 응답 유실');
 });
@@ -92,7 +100,7 @@ test('valid session bypasses login and removed recovery routes never show PIN', 
   const state = await fixture(page);
   state.signedIn = true;
   await page.goto('/mobile/login?next=%2Fmobile%2Fcode');
-  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page).toHaveURL(/\/mobile\/items$/);
   state.signedIn = false;
   await page.goto('/mobile/recover');
   await expect(page).toHaveURL(/\/mobile\/login$/);
@@ -119,7 +127,7 @@ test('account switch sends intent and external next is sanitized', async ({ page
   await page.goto('/mobile/login?next=https://evil.example');
   await page.getByRole('button', { name: '다른 카카오 계정 사용', exact: true }).click();
   await expect(page.getByLabel('닉네임')).toBeVisible();
-  expect(body).toEqual({ next: '/mobile', switchAccount: true });
+  expect(body).toEqual({ next: '/mobile/items', switchAccount: true });
 });
 
 test('reload after lost session cookie resumes an existing signup without asking for profile again', async ({
@@ -134,5 +142,5 @@ test('reload after lost session cookie resumes an existing signup without asking
   await page.goto('/mobile/signup');
   await expect(page.getByLabel('직업')).toHaveCount(0);
   await page.getByRole('button', { name: '로그인 계속', exact: true }).click();
-  await expect(page).toHaveURL(/\/mobile\/code$/);
+  await expect(page).toHaveURL(/\/mobile\/items$/);
 });

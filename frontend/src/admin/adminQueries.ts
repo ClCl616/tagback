@@ -15,6 +15,7 @@ export type AdminRecord = {
   dueAt?: string;
   returnedAt?: string | null;
   overdue?: boolean;
+  returnCondition?: 'NORMAL' | 'DAMAGED' | null;
 };
 export type AdminData = {
   items: AdminRecord[];
@@ -90,6 +91,10 @@ export async function loadAdminData(signal: AbortSignal): Promise<AdminData> {
     rentals: unique(
       rentals.map((r) => {
         if (typeof r.overdue !== 'boolean') throw invalid();
+        const returnCondition =
+          r.returnCondition == null
+            ? null
+            : (status(r, 'returnCondition', ['NORMAL', 'DAMAGED']) as 'NORMAL' | 'DAMAGED');
         return {
           id: str(r, 'rentalId'),
           name: str(r, 'itemName'),
@@ -101,6 +106,7 @@ export async function loadAdminData(signal: AbortSignal): Promise<AdminData> {
           dueAt: date(r, 'dueAt'),
           returnedAt: r.returnedAt === null ? null : date(r, 'returnedAt'),
           overdue: r.overdue,
+          returnCondition,
         };
       }),
     ),
